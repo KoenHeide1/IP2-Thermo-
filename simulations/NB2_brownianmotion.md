@@ -325,20 +325,21 @@ Voeg aan de simulatie een regel toe die voor elke tijdstap bepaalt wat de totale
 
 particles = []
 energy_tot = []
-kinetische = 0
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
-    kinetische=0
-    for j in range(len(particles)):
-        kinetische = kinetische + particles[j].m * 0.5 * V_0**2
-    energy_tot = np.cumsum(energy_tot,kinetische)
-    # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
-    ### YOUR CODE HERE ###
-
-
+    # voeg de som van de kinetische energie in deze stap toe aan energy_tot
+    Ek = 0
+    for p in particles:
+        Ek = Ek+ p.kin_energy
+    energy_tot= np.append(energy_tot,Ek)
 # plot de figuur van de kinetische energie als functie van de tijd. 
-plt.plot(particles,energy_tot)
+gokje = 1e-14
+plt.ylim(20-gokje,20+gokje)
+plt.xlabel('Tijdstappen in Seconden')
+plt.ylabel('Temperatuur in Celsius')
+plt.plot(energy_tot)
+
 ```
 
 ```{exercise} 
@@ -347,8 +348,7 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 ```
 
 ```{solution} ex-recap-8
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+Als er heel erg wordt ingezoomd, dan valt op dat de kinetische energie niet gelijk is aan 20. Op een energieschaal van $10^{-14}$ is er een verschil te zien. Dit komt doordat python niet precies het kan berekenen.
 ```
 
 
@@ -525,6 +525,7 @@ for i in range(N-1):
     particles.append(ParticleClass(m=1.0, v=[vx, vy], r = pos, R=.5,c='blue')) 
 
 particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) 
+#Er wordt een rode particle gemaakt met de massa 20 en geen snelheid en de positie (0,0). 
 
 ```
 
@@ -536,7 +537,9 @@ Voeg voor deze regel goede metadata toe.
 ```
 
 ```{solution} ex-brownian-1
-### YOUR CODE HERE ###
+Er wordt 1 rode particle toegevoegd, die niet beweegt en veel zwaarder is dan de blauwe balletjes.
+
+### WTF IS METADATA? ###
 ```
 
 
@@ -559,9 +562,7 @@ plt.ylim(-Box_length_0,Box_length_0)
 
 for particle, particle_object in enumerate(particles):
     plt.plot(particle_object.r[0],particle_object.r[1],color=particle_object.c,marker='.')
-    # plt.arrow(particle_object.r[0],particle_object.r[1], 
-    #           particle_object.v[0],particle_object.v[1], 
-    #           head_width=0.05, head_length=0.1, color='red')
+    plt.arrow(particle_object.r[0],particle_object.r[1], particle_object.v[0],particle_object.v[1], head_width=0.05, head_length=0.1, color='red')
 plt.show()
 
 ```
@@ -575,13 +576,14 @@ Hoe wordt er voor gezorgd dat de snelheid van elk deeltje gelijk is?
 ```
 
 ```{solution} ex-brownian-2
-### YOUR CODE HERE ###
+De comments zorgen ervoor dat er géén pijlen worden toegevoegd. Deze pijlen wijzen per deeltje van de startlocatie naar de eindlocatie. Daarbij zijn de snelheden per deeltje gelijk, omdat de grootte van de pijlen (head length), voor ieder deeltje gelijk is. Deze grootte wordt namelijk over ieder pijltje verdeeld.
 ```
 
 We gaan nu de functies van de simulatie weer aanroepen:
 
 ```python
 # Het bepalen of er een botsing plaats vindt
+counter = 0
 def collide_detection(self, other):
     dx = self.r[0] - other.r[0]
     dy = self.r[1] - other.r[1]
@@ -605,15 +607,15 @@ def particle_collision(p1: ParticleClass, p2: ParticleClass):
     p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
 
 def handle_collisions(particles):
-    ### YOUR CODE HERE ###
+    counter = 0
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
     num_particles = len(particles)
     for i in range(num_particles):
         for j in range(i+1, num_particles):
             if collide_detection(particles[i], particles[j]):
                 particle_collision(particles[i], particles[j])
-                ### YOUR CODE HERE ###
-
+                counter += 1                                            #de counter was geen array, want ik definieerde 
+    return counter
 ```
 
 In onderstaande code geven we de code voor de simulatie en volgen we de positie van het zware deeltje. 
@@ -695,8 +697,7 @@ def update(frame):
         p.update_position()
         p.boxcollision()
 
-    handle_collisions(particles)
-
+    counter = handle_collisions(particles)  
     botsingen.append(counter)
 
     # ---- track punten ----
@@ -731,8 +732,9 @@ HTML(ani.to_jshtml())
 #     bitrate=5000
 # )
 
-# ani.save("deeltjes_hd.mp4", writer=writer, dpi=200)
+#ani.save("deeltjes_hd.mp4", writer=writer, dpi=200)
 ani.save("deeltjes.gif", writer="pillow", fps=20)
+
 ```
 
 ```{exercise} Brownian motion in beeld
@@ -744,7 +746,11 @@ ani.save("deeltjes.gif", writer="pillow", fps=20)
 ```
 
 ```{solution} ex-brownian-3
-### YOUR CODE HERE ###
+- De output van de simulatie is logisch. Er wordt een afbeelding gemaakt van de posities van de particles, met daarbij een zwaar en een lichter deeltje. Beide bewegen, maar omdat de zwarte particle zwaarder is, legt het een minder grote afstand af dan de lichtere blauwe particle.
+- De overeenkomsten zijn dat de twee lichte deeltjes afgelegde afstand hebben, maar een verschil is dat deze andere paden volgen. Ze lijken wel bij hetzelfde eindpunt uit te komen. 
+- Als de simulatie een aantal keer gerund wordt, veranderen steeds de startposities en de paden die beide particles nemen. De afstand blijft wel altijd hetzelfde. Ook botsen de deeltjes niet direct. Er lijkt in het programma's aanwezig te zijn dat er een extra grote radius te zijn. Met deeltjes in de natuurkunde is het ook wel dat er andere factoren aanwezig zijn. Daarom zijn deze hier niet aangepast.
+-Wat opvalt, is dat beide particles al met een beginnende afgelegde weg starten.
+
 ```
 
 
@@ -759,6 +765,14 @@ Plot hieronder het aantal botsingen als functie van de tijd.
 
 ```python
 ### YOUR CODE HERE ###
+print(botsingen)
+echte_botsingen= np.cumsum(botsingen)
+frames = np.arange(len(botsingen))
+plt.plot(frames,echte_botsingen)
+plt.xlabel('Tijdstappen')
+plt.ylabel('Botsingen')
+
+
 ```
 
 ```{warning} 🌶 Let op!

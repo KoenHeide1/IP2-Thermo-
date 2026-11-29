@@ -221,10 +221,19 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
+
 def temperature(particles) -> float:
     temp = 0.0 
-    ### YOUR CODE HERE ###
-    return temp
+    gem_temp = 0.0
+    vrijheidsgraden = 2
+    k = 1.380649e-23
+    m = particles[0].m*1.66e-27
+    for p in particles:
+        v = p.v[0]**2+p.v[1]**2
+        temp = (m*v)/(k*vrijheidsgraden)
+        gem_temp =gem_temp + temp
+    return gem_temp
+
 ```
 
 <!-- #region tags=[] -->
@@ -245,15 +254,17 @@ times = np.linspace(1, 100, 100)
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
-    # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    #temperatuur per tijdstap
+    temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time (nanoseconde)')
+plt.ylabel('Temperature (K)')
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.plot(times,temperatures, label = 'Temperatuur per tijd(ns)')
+plt.legend()
 plt.show()
+
 ```
 
 <!-- #region tags=[] -->
@@ -263,6 +274,8 @@ plt.show()
 De assen moeten natuurlijk ook eenheden hebben.
 In een vorige module heb je de vermenigvuldigingsfactoren en eenheden bij de constanten van deze simulatie bepaald.
 - Breid de berekening uit, zodat de eenheden kloppen bij het model dat we probeerden weer te geven.
+
+### Gedaan ###
 ```
 <!-- #endregion -->
 
@@ -311,14 +324,14 @@ def top_down_collision(particle: ParticleClass):
         particle.r[1] = np.sign(particle.r[1]) * (BOX_SIZE_0/2 - particle.R)   # zet deeltje terug in de doos
         impulse_outward += abs(particle.momentum[1]) * 2                       # impuls = 2x momentum
         particle.v[1] *= -1                                                    # spiegel de snelheid
-    
+        print('Top-down')
 def left_right_collision(particle: ParticleClass):
     global impulse_outward
     if abs(particle.r[0]) + particle.R > BOX_SIZE_0 / 2:
         particle.r[0] = np.sign(particle.r[0]) * (BOX_SIZE_0/2 - particle.R)
         impulse_outward += abs(particle.momentum[0]) * 2
         particle.v[0] *= -1
-    
+        print('Left-right')
 def handle_walls(particles):
     """ botsing met wanden controleren voor alle deeltjes in lijst en bepaling druk """
     global pressure, impulse_outward       # om pressure buiten de functie te kunnen gebruiken
@@ -347,7 +360,13 @@ particles = []
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+create_particles(particles)
+for i in range(len(times)):
+    take_time_step(particles)
+    #temperatuur per tijdstap
+    handle_walls(particles)
+    pressures[i] = pressure
+    
 
 plt.figure()
 plt.xlabel('Time [step]')
@@ -357,6 +376,7 @@ plt.plot(times, pressures, '-r')
 
 plt.show()
 
+#Vivienne heeft het antwoord wel vgm
 ```
 
 <!-- #region tags=[] -->
@@ -378,6 +398,66 @@ Zet je initiële waarden weer terug.
 ```python tags=[]
 ### YOUR CODE HERE ###
 
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+
+BOX_SIZE_0 = 100                # Hoogte en lengte startvolume
+N = 400                         # Aantal deeltjes
+V_0 = 1                        # Startsnelheid van deeltjes
+RADIUS = 0.3                   # Straal van moleculen
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+impulse_outward = 0.0
+pressure = 0.0
+
+
+def top_down_collision(particle: ParticleClass):
+    global impulse_outward
+    if abs(particle.r[1]) + particle.R > BOX_SIZE_0 / 2:                       # bepaal of deeltje buiten de doos is
+        particle.r[1] = np.sign(particle.r[1]) * (BOX_SIZE_0/2 - particle.R)   # zet deeltje terug in de doos
+        impulse_outward += abs(particle.momentum[1]) * 2                       # impuls = 2x momentum
+        particle.v[1] *= -1                                                    # spiegel de snelheid
+        print('Top-down')
+def left_right_collision(particle: ParticleClass):
+    global impulse_outward
+    if abs(particle.r[0]) + particle.R > BOX_SIZE_0 / 2:
+        particle.r[0] = np.sign(particle.r[0]) * (BOX_SIZE_0/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] *= -1
+        print('Left-right')
+def handle_walls(particles):
+    """ botsing met wanden controleren voor alle deeltjes in lijst en bepaling druk """
+    global pressure, impulse_outward       # om pressure buiten de functie te kunnen gebruiken
+    impulse_outward = 0.0
+    for p in particles:
+        left_right_collision(p)
+        top_down_collision(p)
+    pressure = (impulse_outward) / (4 * BOX_SIZE_0 * DT)  # omtrek volume is oppervlak (2D sim)
+
+
+
+particles = []
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+
+create_particles(particles)
+for i in range(len(times)):
+    take_time_step(particles)
+    #druk per tijdstap
+    handle_walls(particles)
+    pressures[i] = pressure
+    
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
+#Vivienne heeft het antwoord wel vgm
+#Het klopt voor 80% alleen het goede antwoord ff zoeken.
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -424,8 +504,19 @@ pressures = np.zeros(N_steps, dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
+for i in range(len(times)):
+    take_time_step(particles)
+    #temperatuur per tijdstap
+    handle_walls(particles)
+    pressures[i] = pressure
+    
 
-### YOUR CODE HERE ###
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+plt.show()
 
 ```
 
@@ -437,7 +528,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+De atmospherische druk wordt niet meegenomen. Daarnaast zit er in een fietsband veel meer dan 400 deeltjes.
 ```
 
 
@@ -449,7 +540,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Het is een logische naamgeving, omdat een nieuwe verandering heftiger wordt meegenomen met het gemiddelde dan een ander punt.
 ```
 
 
@@ -480,6 +571,22 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 
 ```python
 ### YOUR CODE HERE ###
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
+N = 400                         # Aantal deeltjes
+V_0 = 1                        # Startsnelheid van deeltjes
+RADIUS = 0.3e-9                   # Straal van moleculen
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+
+A = np.pi*RADIUS**2
+m = particles[0].m*1.66e-27
+#for i in range(len(particles)-1):                     #Checkje om te kijken of iedere massa hetzelfde is
+#    print(particles[i+1].m-particles[i].m)
+#print(particles[0].m-particles[1].m)
+P = m*N*0.5*V_0**2/A
+print('De druk berekend met de formule hierboven is',P,'Pascal')
+
+
+
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
