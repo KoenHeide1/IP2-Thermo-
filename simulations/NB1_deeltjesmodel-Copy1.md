@@ -13,6 +13,15 @@ Als startopdracht modelleren we twee fietsers. Doorloop de bovenstaande drie sta
 ```
 
 
+```python
+#Zie de whatsapp afbeelding
+#Formules:
+#p=m*v
+#x=v*t
+#v=a*t
+#Ek = 1/2 *m*v^2
+#Ep = m*g*h
+```
 
 ## Numerieke modellen
 Om een simulatie te maken, splitsen we het volledige proces op in kleine stappen met een vaste (tijd)interval, zoals in onderstaande figuur. Elk stapje krijgt een nummer, van $0$ tot $N$. We gebruiken de letter $i$ om naar een specifieke stap te verwijzen.
@@ -89,10 +98,10 @@ plt.ylabel('$x$(m)')
 
 
 
-plt.plot(t,x_1,'g.', markersize=5, label='fietser 1 met dt 0.25')
-plt.plot(t,x_2,'k.', markersize=5, label='fietser 2 met dt 0.25')
-plt.plot(t2,x_12,'r.', markersize=5, label='fietser 1 met dt 1')
-plt.plot(t2,x_22,'b.', markersize=5, label='fietser 2 met dt 2')
+plt.plot(t,x_1,'g.', markersize=5, label='fietser 1 met dt 0.25 met een eenparige beweging')
+plt.plot(t2,x_12,'r.', markersize=5, label='fietser 1 met dt 1 met een eenparige beweging')
+plt.plot(t,x_2,'k.', markersize=5, label='fietser 2 met dt 0.25 met een eenparig versnelde beweging')
+plt.plot(t2,x_22,'b.', markersize=5, label='fietser 2 met dt 1 met een eenparig versnelde beweging')
 plt.legend()
 plt.show()
 
@@ -103,6 +112,9 @@ Wat op zou kunnen vallen is dat de snelheid in een cel constant gehouden wordt (
 
 ```{exercise}
 Maak het tijdsinterval $dt$ groter en vergelijk de afgelegde weg in de tien seconde. Wat gebeurt er met de afgelegde weg als we $dt$ groter maken? Is dat logisch vanuit gezien de natuurkunde? En gezien de methode van discretisatie? Leg uit.
+```
+```{answer}
+Als $dt$ groter wordt, wordt het interval waarin stappen gezet worden groter. Zo kan het door een te grote $dt$ stap de precieze waarde van de afgelegde weg onnauwkeurig worden gemaakt. Zie de blauwe en zwarte stippen. Gezien de methode van discretisatie is dit logisch. Er worden immers stappen gezet en als deze stappen niet overeenkomen met de uiteindelijke tijdinterval, is anders dan de precieze waarde. Ook natuurkundig gezien klopt dit.
 ```
 
 
@@ -211,6 +223,7 @@ Voorspel en controleer vervolgens met onderstaande code.
 ```
 
 ```python
+#De voorspelling is dat er 4 deeltjes op een rij(y-as =0) met een straal 1 staan.
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -259,31 +272,30 @@ En als je wilt gaan voor een uitdaging:
 ```
 
 ```python
-### YOUR CODE HERE ###
+
 import numpy as np
 import matplotlib.pyplot as plt
 
 N=10
 
-Particles=np.array([])
-
+Particles=[]
+#Het maken van punten met een willekeurige snelheid en op een rijtje zetten
 for i in range(N):
     random = np.random.uniform(-5,5)
-    Particles = np.append(Particles,ParticleClass(m=1.0, v=[random, 0.01], r=[i, 0.0],R=1.0))
-    print(str(Particles[i].r))
-for particle in Particles:
-    plt.plot(particle.r[0],particle.r[1],'k.')
+    Particles.append(ParticleClass(m=1.0, v=[random, 0.001], r=[i, 0.0],R=1.0))
 
-for j in range(5):
+#dit wordt per particle geplot
+for p in Particles:
+    plt.plot(p.r[0],p.r[1],'k.')
+#Vervolgens wordt er een update 
+for j in range(N):
     for particle, particle_object in enumerate(Particles):
-        particle_object.update_position(1.0)
-        for particle in particle_array:
-            plt.plot(particle.r[0],particle.r[1],'g.')
-for k in range(N):
-    print(str(Particles[k].r))
-
-    
-
+        particle_object.update_position()
+for particle in Particles:
+    plt.plot(particle.r[0],particle.r[1],'r^')   
+plt.xlabel('X-as')
+plt.ylabel('Y-as')
+#Om nog duidelijker te maken welk punt waarnaartoe gaat, kan er een extra variabele worden toegevoegd per deeltje, dat het een eigen kleur geeft. 
 ```
 
 Onze simulaties worden snel “zwaar”. Er moeten veel berekeningen gedaan worden en dat kost nu eenmaal tijd. Nu is het wel zo dat sommige berekeningen meer tijd kosten dan anderen. Om te kijken of een stukje code geoptimaliseerd kan worden, moeten we een timer maken. Dat kan met onderstaande code:
@@ -340,7 +352,7 @@ De runtime is {eval}`<naam variabele>` korter.
 ```
 
 ```python
-
+#zie de cell hierboven
 ```
 
 ## Aan de slag met deeltjes
@@ -502,7 +514,7 @@ def update(frame):
     dot.set_data([particle.r[0]], [particle.r[1]])
     if particle.r[0]>=10:
         particle.r[0]=-10
-### YOUR CODE HERE ###
+
     return dot, 
 
     
@@ -691,8 +703,7 @@ class ParticleClass:
 a=-9.81
 dt = 0.1         # time step
 num_steps = 500  # number of time steps
-particle = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0)  
-### YOUR CODE HERE ###
+particle = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0) 
 # Create the figure and axis
 fig, ax = plt.subplots()
 ax.set_xlim(-10, 10)
