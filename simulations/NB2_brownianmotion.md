@@ -91,12 +91,13 @@ Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de
 P = 10*10**5 #10 bar  
 R=8.31446261815324   #gasconstante
 T = 273.15 + 20 #20 graden celsius
-vgedeeldn = T*R/P      #De volume per mol
+v_gedeeld_n = T*R/P      #De volume per mol
 N_A=6.022*10**23 #Getal van avogadro
-Vtot= vgedeeldn/N_A       #Volume per molecuul
+Vtot= v_gedeeld_n/N_A       #Volume per molecuul
 ribbe = Vtot**(1/3)
 print(ribbe)
 print('Dit lijkt op 1.6 nanometer')
+
 ```
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
