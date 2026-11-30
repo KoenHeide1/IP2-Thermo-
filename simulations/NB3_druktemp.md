@@ -612,6 +612,18 @@ In een 3d systeem is er geen verschil tussen de snelheden: $\left< v_x^2 \right>
 $$
     \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3}
 $$
+Met de volgende functie kan worden bepaald.
+$$
+    \frac{f}{2}kT=\frac{3}{2}kT=\frac{1}{2}m\left<v^2\right>
+$$
+$$
+    \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3} = \frac{3\cdot k\cdot T\cdot N}{3\cdot V}=\frac{k\cdot T\cdot N}{V}
+$$
+Dit geeft
+$$
+ \left< P \right>\cdot V =k\cdot T\cdot N
+$$
+Dit is gelijk aan de gaswet.
 ```
 
 
