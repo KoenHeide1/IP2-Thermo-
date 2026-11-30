@@ -364,7 +364,6 @@ create_particles(particles)
 for i in range(len(times)):
     take_time_step(particles)
     #temperatuur per tijdstap
-    handle_walls(particles)
     pressures[i] = pressure
     
 
@@ -444,7 +443,6 @@ create_particles(particles)
 for i in range(len(times)):
     take_time_step(particles)
     #druk per tijdstap
-    handle_walls(particles)
     pressures[i] = pressure
     
 
@@ -507,7 +505,6 @@ create_particles(particles)
 for i in range(len(times)):
     take_time_step(particles)
     #temperatuur per tijdstap
-    handle_walls(particles)
     pressures[i] = pressure
     
 
@@ -515,8 +512,9 @@ plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
 
-plt.plot(times, pressures, '-r')
+plt.plot(times, pressures, 'r.')
 plt.show()
+print(pressures[400])
 
 ```
 
@@ -528,7 +526,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-De atmospherische druk wordt niet meegenomen. Daarnaast zit er in een fietsband veel meer dan 400 deeltjes.
+De atmospherische druk wordt niet meegenomen. Daarnaast zit er in een fietsband veel meer dan 400 deeltjes.Hierdoor is volgens de gaswet er een kleinere druk aanwezig
 ```
 
 
@@ -540,7 +538,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-Het is een logische naamgeving, omdat een nieuwe verandering heftiger wordt meegenomen met het gemiddelde dan een ander punt.
+Het is een logische naamgeving, omdat er een exponentiele afname is tot het bij een ander punt komt. Daarna gaat het naar het gemiddelde van de vorigaande druk. Dus de naam 'exponentieel voortschrijvend gemiddeld' is logisch.
 ```
 
 
@@ -577,16 +575,17 @@ V_0 = 1                        # Startsnelheid van deeltjes
 RADIUS = 0.3e-9                   # Straal van moleculen
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
 
+
+def pressure(R,m,N,V):
+    A=np.pi*R**2
+    return m*N/A*0.5*V
 A = np.pi*RADIUS**2
 m = particles[0].m*1.66e-27
 #for i in range(len(particles)-1):                     #Checkje om te kijken of iedere massa hetzelfde is
 #    print(particles[i+1].m-particles[i].m)
 #print(particles[0].m-particles[1].m)
-P = m*N*0.5*V_0**2/A
-print('De druk berekend met de formule hierboven is',P,'Pascal')
 
-
-
+pressure(RADIUS,m,N,V_0)
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -600,7 +599,19 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+De verandering met de tweedimensionale situatie is dat er een snelheid is in de $z$-richting.Daarnaast wordt er gedeeld door het volume van het driedimensionale geval.
+$$ 
+    P = \frac{F}{A} =\frac{F}{l^2}=\frac{\Delta p}{l^2 \Delta t}= \frac{2mv_x}{l^2\Delta t}
+$$
+
+
+$$
+    \left< P \right> = \sum_{i=1}^N \frac{2m_iv_{x,i}}{l^{2}\Delta t} = \sum_{i=1}^{N} \frac{2mv_{x,i}}{l^{2} (2l/v_{x,i})} = \frac{m}{l^3} \sum_{i=1}^{N} v_{x,i}^2 = \frac{mN}{V} \left< v_x^2\right>
+$$
+In een 3d systeem is er geen verschil tussen de snelheden: $\left< v_x^2 \right> = \left< v_y^2 \right> =\left< v_z^2 \right>$. Zo geldt dat  $\left< v_x^2 \right> = \frac{1}{3} \left< v^2 \right>$. Daarmee moet de waarde voor de druk dus gelijk zijn aan:
+$$
+    \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3}
+$$
 ```
 
 
