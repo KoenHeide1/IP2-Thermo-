@@ -163,9 +163,14 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 # jouw antwoord
 
 def create_uniform_particles(particles):
-    """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
+    """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vx = 0
+        vy =V_0      
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+        
 ```
 
 
@@ -177,10 +182,24 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
 
-#def calculate_num_steps():
-#    return ...
+def calculate_num_steps(l,v,dt):
+    return int(2*l/v/dt+0.5)
+num_steps = calculate_num_steps(BOX_SIZE_0,V_0,DT)
+print(num_steps)
 
-### YOUR CODE HERE ###
+particles = []
+times = np.linspace(1,num_steps,num_steps)
+Kinetische_energiex = np.zeros(num_steps)
+Kinetische_energiey = np.zeros(num_steps)
+
+create_uniform_particles(particles)
+for i in range(num_steps):
+    take_time_step(particles)
+    for p in particles:
+        Kinetische_energiex[i] += 0.5 * p.m * (p.v[0])**2
+        Kinetische_energiey[i] += 0.5 * p.m * (p.v[1])**2
+plt.plot(times,Kinetische_energiex)
+plt.plot(times,Kinetische_energiey)
 ```
 
 <!-- #region tags=[] -->
@@ -371,6 +390,10 @@ norm_counts = tot_counts / 20
 
 def maxwell2d(v,a):
 ### YOUR CODE HERE ###
+
+
+plt.stairs(norm_counts, bins, fill='True')
+plt.show()
 ```
 
 ```{exercise}
