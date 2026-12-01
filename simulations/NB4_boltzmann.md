@@ -27,7 +27,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 from scipy.optimize import curve_fit
-
+from scipy.constants import Boltzmann
 BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
 N = 40                         # Aantal deeltjes
 V_0 = 1                        # Startsnelheid van deeltjes
@@ -124,6 +124,7 @@ def take_time_step(particles):
         p.update_position()
     handle_collisions(particles)
     handle_walls(particles)  
+%whos
 ```
 
 ## Eerste simulatie ter controle
@@ -165,7 +166,13 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vx = 0
+        vy =V_0      
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+        
+
 ```
 
 
@@ -176,16 +183,63 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
+def calculate_num_steps(L,v,dt):
+    return int((2*L/v)/dt)
+num_steps = calculate_num_steps(BOX_SIZE_0,V_0,DT)
+times = np.linspace(1, 100, num_steps)
 
-#def calculate_num_steps():
-#    return ...
+N = 40
+particles=[]
+KE_x = np.zeros(num_steps,dtype=float)
+KE_y = np.zeros(num_steps,dtype=float)
 
+create_uniform_particles(particles)
+#kinetische energie defineren
+def Kin_energyx(self) -> float:
+    KinX_tot = 0
+    m = self[0].m * 1.66e-27 #omzetten naar atomaire massa-eenheden
+    for p in self:
+        vsq = p.v[0]**2
+        KinX_tot += 0.5*m*vsq
+    return KinX_tot
+def Kin_energyy(self) -> float:
+    KinY_tot = 0
+    m = self[0].m * 1.66e-27 #omzetten naar atomaire massa-eenheden
+    for p in self:
+        vsq = p.v[1]**2
+        KinY_tot += 0.5*m*vsq
+    return KinY_tot
+
+#kinetische energie berekenen
+print(num_steps)
+for i in range(num_steps):
+    take_time_step(particles)
+    KE_x[i]=Kin_energyx(particles)
+    
+    KE_y[i]=Kin_energyy(particles)
+   
+#plotten 
+
+plt.plot(times,KE_x)
+plt.xlabel('tijd (s)')
+plt.ylabel('$E_{kin x}$')
+
+plt.figure()
+plt.plot(times,KE_y)
+plt.xlabel('tijd(s)')
+plt.ylabel('$E_{kin y}$')
+
+plt.show()
 ### YOUR CODE HERE ###
 ```
 
 <!-- #region tags=[] -->
 Aan het resultaat van je simulatie kan je zien dat de deeltjes zich inderdaad gedragen volgens equipartitiebeginsel. Afwijkingen van het gemiddelde zijn het gevolg van de statistiek en worden voor grotere aantallen deeltjes relatief kleiner. 
 <!-- #endregion -->
+
+```python
+
+```
 
 <!-- #region tags=[] -->
 ## De snelheidsverdeling
@@ -232,12 +286,13 @@ plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
-for i in range(5000):
+for i in range(7000): 
     take_time_step(particles)
-    if i % 250 == 0:
-        speeds = [np.linalg.norm(p.v) for p in particles]
-        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
-        tot_counts += partial_counts
+    if i >=2000: #Begint tellen bij i=2000 om de effecten van de startcondities (v = 0.1) te verminderen
+        if i % 250 == 0:
+            speeds = [np.linalg.norm(p.v) for p in particles]
+            partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+            tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
 plt.stairs(norm_counts, bins, fill='True')
@@ -346,9 +401,11 @@ $$
 :label: ex-boltzmann-3
 Maak een fit van het histogram dat je hierboven hebt gemaakt en haal hieruit de temperatuur. LET OP: De variabele `bins` die hierboven is gebruikt, geeft de grenzen weer van de bins. Het aantal elementen in de array `norm_counts` bevat dus een element minder dan het array `bins`. Voor het fitten moet je gebruik maken van de centrale snelheidswaardes van de bins.  
 ```
+Er geldt: $T = \frac{m}{2k\alpha}$
+
 
 ```python tags=["NB4_maxwell2d"]
-# Jouw antwoord
+
 
 particles = []
 num_bins = 20
@@ -360,24 +417,43 @@ plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
-for i in range(5000):
+for i in range(7000):
     take_time_step(particles)
-    if i % 250 == 0:
-        speeds = [np.linalg.norm(p.v) for p in particles]
-        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
-        tot_counts += partial_counts
+    if i >= 2000:
+        if i % 250 == 0:
+            speeds = [np.linalg.norm(p.v) for p in particles]
+            partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+            tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
-
+plt.stairs(norm_counts, bins, fill='True')
+#bins 2 aanmaken, met centrale snelheidswaardes van de bins
+bins2=np.zeros(len(bins)-1,dtype=float)
+for i in range(len(bins)-1):
+    bins2[i]= (bins[i]+bins[i+1])/2
+#fitfunctie defineren en curve fitten
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return 2*a *v*np.exp(-a*v**2)
+val,cov = curve_fit(maxwell2d,bins2,norm_counts)
+print(val)
+#testarray
+bins_test = np.linspace(np.min(bins),np.max(bins),601)
+bins_test2 = np.linspace(np.min(bins2),np.max(bins2),600)
+norm_test = maxwell2d(bins_test2,val)
+plt.stairs(norm_test, bins_test,)
+
+#Temperatuur bepalen
+def Temp(a,m,k):
+    return m/(2*k*a)
+mass_kg = particles[0].m*1.66e-27 #massa van u naar kg
+print('De temperatuur is', Temp(val,mass_kg,Boltzmann))
 ```
 
 ```{exercise}
 :label: ex-boltzmann-4
 Controleer of de temperatuur van de verdeling klopt met je verwachting en overeenkomt met de constanten die je bovenaan hebt gekozen. Daarna kun je de opdracht pushen naar GitHub en een merge doen. Ga je voor excellent? Doe dan eerst onderstaande opdracht.
 ```
-
+Deze waarde van de temperatuur van de verdeling komt best overeen met wat gevonden is in Notebook 3 met opdracht 2. Dit betekent dat het dus ook met de verwachting klopt
 
 ```{exercise} 🌶 Uitbreiding
 :label: ex-boltzmann-5
@@ -390,5 +466,67 @@ We kunnen deze opdracht makkelijk uitbreiden door de deeltjes van verschillende 
 ```
 
 ```python tags=["NB4_excellent"]
+#nieuwe functies zonder clear
+particles.clear()
+def create_particles2(particles):
+    for i in range(int(N/2)):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+def create_particles3(particles):
+    for i in range(int(N/2)):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=4.0, v=[vx, vy], r=pos, R=RADIUS))
+#deeltjes aanmaken
+particles = []
+create_particles2(particles)
+particles2 = []     
+create_particles3(particles2)
+
+```
+
+```python
+#snelheidhistogram plotten:
+
+plt.figure()
+plt.xlabel('Speed')
+plt.ylabel('Count')
+tot_counts2 = 0
+
+for i in range(5000):
+    take_time_step(particles+particles2)
+    if i % 250 == 0:
+        speeds = [np.linalg.norm(p.v) for p in particles]
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+        tot_counts += partial_counts
+
+for i in range(5000):
+    take_time_step(particles+particles2)
+    if i % 250 == 0:
+        speeds = [np.linalg.norm(p.v) for p in particles2]
+        partial_counts2, bins2 = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+        tot_counts2 += partial_counts2
+
+norm_counts = tot_counts / 80 #omdat andere deeltjes in massa verschillen moet deze 4 keer zo klein
+norm_counts2 = tot_counts2 / 20
+plt.stairs(norm_counts, bins,)
+plt.stairs(norm_counts2, bins2,)
+plt.show()
+```
+
+Om de twee histogrammen over elkaar te laten vallen, moet norm_counts 4 keer zo laag zijn               
+
+```python
+
+```
+
+```python
+
+```
+
+```python
 
 ```
