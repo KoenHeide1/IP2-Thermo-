@@ -161,7 +161,7 @@ for p in particles:
     plt.plot(p.r[0], p.r[1], 'k.', ms=25)
     plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
               head_width=0.05, head_length=0.1, color='red')
-plt.plot(particles[0].r[0],particles[0].r[1], 'r.', ms=25)
+plt.plot(particles[0].r[0],particles[0].r[1], 'b.', ms=25)
 plt.show()
 ```
 
