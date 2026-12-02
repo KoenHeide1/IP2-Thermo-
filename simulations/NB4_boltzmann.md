@@ -30,7 +30,7 @@ from scipy.optimize import curve_fit
 from scipy.constants import Boltzmann
 BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
 N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
+V_0 = 1                       # Startsnelheid van deeltjes in km/s
 RADIUS = 0.3                   # Straal van moleculen
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
 ```
@@ -510,7 +510,7 @@ for i in range(5000):
         partial_counts2, bins2 = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
         tot_counts2 += partial_counts2
 
-norm_counts = tot_counts / 80 #omdat andere deeltjes in massa verschillen moet deze 4 keer zo klein
+norm_counts = tot_counts / 20 #omdat andere deeltjes in massa verschillen moet deze 4 keer zo klein
 norm_counts2 = tot_counts2 / 20
 plt.stairs(norm_counts, bins,)
 plt.stairs(norm_counts2, bins2,)
