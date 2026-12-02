@@ -523,8 +523,7 @@ Je ziet dat de druk een statistisch bepaalde grootheid is die met de tijd variee
 ```
 
 ```python
-
-
+plt.hist(pressure2,bins=20)
 
 ```
 
