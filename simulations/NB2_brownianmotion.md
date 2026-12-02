@@ -3,6 +3,7 @@
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.constants import Boltzmann
 ```
 
 ```{warning}
@@ -68,7 +69,22 @@ Ook deze heb je hierna nodig.
 ```
 
 ```{solution} ex-recap-2
-Kamertemperatuur is rond de 20 graden. Dit is $293.15$ graden kelvin. De constante van Boltzmann is $1.380649\cdot10^{-23}$.Er zijn 2 dimensies: f is dus 2. Rechts van de streep staat $\frac{2}{2}\cdot1.380649\cdot10^{-23}\cdot293.15 = 4.047372544\cdot10^{-21}$. Een luchtmolecuul heeft een massa van $28.97$ unit, wat omgezet kan worden tot $4.81058\cdot10^{-26}$ kilogram. De snelheid is dan $\sqrt{\frac{4.047372544}{0.5\cdot4.81058\cdot10^{-26}}}$. Dit komt uit op $410.2068117\mathrm{m/s}$, wat afgerond $4\cdot10^{2} \mathrm{m/s}$ is. 
+Formule omschrijven geeft:
+$$
+    v = \sqrt{\frac{fk_BT}{m}}
+$$
+
+Invullen
+
+$$
+m = 4.81\cdot10^{-26}kg , T = 273.15+20 = 293.15K, f=2, k_B = 1.38\cdot10^{-23} J T^{-1}
+$$
+
+Geeft:
+
+$$
+    v = \sqrt{\frac{2\cdot 1.38 \cdot10^{-23} \cdot 293.15 }{4.81\cdot10^{-26}}} \approx 410.14 ms^{-1}
+$$
 ```
 
 ```{exercise} Radius
