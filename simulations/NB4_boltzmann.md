@@ -167,10 +167,9 @@ def create_uniform_particles(particles):
     particles.clear()
     for i in range(N):
         vx = 0
-        vy =V_0      
+        vy = V_0        
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
-        
 ```
 
 
@@ -183,23 +182,33 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 # Jouw antwoord
 
 def calculate_num_steps(l,v,dt):
-    return int(2*l/v/dt+0.5)
-num_steps = calculate_num_steps(BOX_SIZE_0,V_0,DT)
-print(num_steps)
+    return 2*l/v/dt
+n= calculate_num_steps(BOX_SIZE_0,V_0,DT)
+num_steps=int(np.round(n+0.5))
+
 
 particles = []
-times = np.linspace(1,num_steps,num_steps)
-Kinetische_energiex = np.zeros(num_steps)
-Kinetische_energiey = np.zeros(num_steps)
+Kinetische_energiex = np.zeros(num_steps, dtype=float)
+Kinetische_energiey = np.zeros(num_steps, dtype=float)
+times = np.linspace(1, num_steps, num_steps)
 
-create_uniform_particles(particles)
+
+
+create_particles(particles)
 for i in range(num_steps):
     take_time_step(particles)
-    for p in particles:
-        Kinetische_energiex[i] += 0.5 * p.m * (p.v[0])**2
-        Kinetische_energiey[i] += 0.5 * p.m * (p.v[1])**2
-plt.plot(times,Kinetische_energiex)
-plt.plot(times,Kinetische_energiey)
+    #Kinetische Energie per tijdstap
+    for pippy in particles:
+        Kinetische_energiex[i] += 1/2 * pippy.m * (pippy.v[0])**2
+        Kinetische_energiey[i] += 1/2 * pippy.m * (pippy.v[1])**2
+plt.figure()
+plt.xlabel('Tijd (nanoseconde)')
+plt.ylabel('Kinetische Energie (Joule)')
+# plotten van tijd tegen temperatuur
+plt.plot(times,Kinetische_energiex, label = 'Kinetische energie in x per tijd(ns)')
+plt.plot(times,Kinetische_energiey, label = 'Kinetische energie in y per tijd(ns)')
+plt.legend()
+plt.show()
 ```
 
 <!-- #region tags=[] -->

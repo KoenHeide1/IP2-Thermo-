@@ -221,10 +221,19 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
+
 def temperature(particles) -> float:
     temp = 0.0 
-    ### YOUR CODE HERE ###
-    return temp
+    gem_temp = 0.0
+    vrijheidsgraden = 2
+    k = 1.380649e-23
+    m = particles[0].m*1.66e-27
+    for p in particles:
+        v = p.v[0]**2+p.v[1]**2
+        temp = (m*v)/(k*vrijheidsgraden)
+        gem_temp =gem_temp + temp
+    return gem_temp
+
 ```
 
 <!-- #region tags=[] -->
@@ -245,15 +254,17 @@ times = np.linspace(1, 100, 100)
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
-    # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    #temperatuur per tijdstap
+    temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time (nanoseconde)')
+plt.ylabel('Temperature (K)')
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.plot(times,temperatures, label = 'Temperatuur per tijd(ns)')
+plt.legend()
 plt.show()
+
 ```
 
 <!-- #region tags=[] -->
@@ -263,6 +274,8 @@ plt.show()
 De assen moeten natuurlijk ook eenheden hebben.
 In een vorige module heb je de vermenigvuldigingsfactoren en eenheden bij de constanten van deze simulatie bepaald.
 - Breid de berekening uit, zodat de eenheden kloppen bij het model dat we probeerden weer te geven.
+
+### Gedaan ###
 ```
 <!-- #endregion -->
 
@@ -311,14 +324,14 @@ def top_down_collision(particle: ParticleClass):
         particle.r[1] = np.sign(particle.r[1]) * (BOX_SIZE_0/2 - particle.R)   # zet deeltje terug in de doos
         impulse_outward += abs(particle.momentum[1]) * 2                       # impuls = 2x momentum
         particle.v[1] *= -1                                                    # spiegel de snelheid
-    
+        print('Top-down')
 def left_right_collision(particle: ParticleClass):
     global impulse_outward
     if abs(particle.r[0]) + particle.R > BOX_SIZE_0 / 2:
         particle.r[0] = np.sign(particle.r[0]) * (BOX_SIZE_0/2 - particle.R)
         impulse_outward += abs(particle.momentum[0]) * 2
         particle.v[0] *= -1
-    
+        print('Left-right')
 def handle_walls(particles):
     """ botsing met wanden controleren voor alle deeltjes in lijst en bepaling druk """
     global pressure, impulse_outward       # om pressure buiten de functie te kunnen gebruiken
@@ -347,7 +360,12 @@ particles = []
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+create_particles(particles)
+for i in range(len(times)):
+    take_time_step(particles)
+    #temperatuur per tijdstap
+    pressures[i] = pressure
+    
 
 plt.figure()
 plt.xlabel('Time [step]')
@@ -357,6 +375,7 @@ plt.plot(times, pressures, '-r')
 
 plt.show()
 
+#Vivienne heeft het antwoord wel vgm
 ```
 
 <!-- #region tags=[] -->
@@ -378,6 +397,65 @@ Zet je initiële waarden weer terug.
 ```python tags=[]
 ### YOUR CODE HERE ###
 
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+
+BOX_SIZE_0 = 100                # Hoogte en lengte startvolume
+N = 400                         # Aantal deeltjes
+V_0 = 1                        # Startsnelheid van deeltjes
+RADIUS = 0.3                   # Straal van moleculen
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+impulse_outward = 0.0
+pressure = 0.0
+
+
+def top_down_collision(particle: ParticleClass):
+    global impulse_outward
+    if abs(particle.r[1]) + particle.R > BOX_SIZE_0 / 2:                       # bepaal of deeltje buiten de doos is
+        particle.r[1] = np.sign(particle.r[1]) * (BOX_SIZE_0/2 - particle.R)   # zet deeltje terug in de doos
+        impulse_outward += abs(particle.momentum[1]) * 2                       # impuls = 2x momentum
+        particle.v[1] *= -1                                                    # spiegel de snelheid
+        print('Top-down')
+def left_right_collision(particle: ParticleClass):
+    global impulse_outward
+    if abs(particle.r[0]) + particle.R > BOX_SIZE_0 / 2:
+        particle.r[0] = np.sign(particle.r[0]) * (BOX_SIZE_0/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] *= -1
+        print('Left-right')
+def handle_walls(particles):
+    """ botsing met wanden controleren voor alle deeltjes in lijst en bepaling druk """
+    global pressure, impulse_outward       # om pressure buiten de functie te kunnen gebruiken
+    impulse_outward = 0.0
+    for p in particles:
+        left_right_collision(p)
+        top_down_collision(p)
+    pressure = (impulse_outward) / (4 * BOX_SIZE_0 * DT)  # omtrek volume is oppervlak (2D sim)
+
+
+
+particles = []
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+
+create_particles(particles)
+for i in range(len(times)):
+    take_time_step(particles)
+    #druk per tijdstap
+    pressures[i] = pressure
+    
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
+#Vivienne heeft het antwoord wel vgm
+#Het klopt voor 80% alleen het goede antwoord ff zoeken.
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -424,8 +502,19 @@ pressures = np.zeros(N_steps, dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
+for i in range(len(times)):
+    take_time_step(particles)
+    #temperatuur per tijdstap
+    pressures[i] = pressure
+    
 
-### YOUR CODE HERE ###
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, 'r.')
+plt.show()
+print(pressures[400])
 
 ```
 
@@ -437,7 +526,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+De atmospherische druk wordt niet meegenomen. Daarnaast zit er in een fietsband veel meer dan 400 deeltjes.Hierdoor is volgens de gaswet er een kleinere druk aanwezig
 ```
 
 
@@ -449,7 +538,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Het is een logische naamgeving, omdat er een exponentiele afname is tot het bij een ander punt komt. Daarna gaat het naar het gemiddelde van de vorigaande druk. Dus de naam 'exponentieel voortschrijvend gemiddeld' is logisch.
 ```
 
 
@@ -480,6 +569,23 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 
 ```python
 ### YOUR CODE HERE ###
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
+N = 400                         # Aantal deeltjes
+V_0 = 1                        # Startsnelheid van deeltjes
+RADIUS = 0.3e-9                   # Straal van moleculen
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+
+
+def pressure(R,m,N,V):
+    A=np.pi*R**2
+    return m*N/A*0.5*V
+A = np.pi*RADIUS**2
+m = particles[0].m*1.66e-27
+#for i in range(len(particles)-1):                     #Checkje om te kijken of iedere massa hetzelfde is
+#    print(particles[i+1].m-particles[i].m)
+#print(particles[0].m-particles[1].m)
+
+pressure(RADIUS,m,N,V_0)
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -493,7 +599,31 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+De verandering met de tweedimensionale situatie is dat er een snelheid is in de $z$-richting.Daarnaast wordt er gedeeld door het volume van het driedimensionale geval.
+$$ 
+    P = \frac{F}{A} =\frac{F}{l^2}=\frac{\Delta p}{l^2 \Delta t}= \frac{2mv_x}{l^2\Delta t}
+$$
+
+
+$$
+    \left< P \right> = \sum_{i=1}^N \frac{2m_iv_{x,i}}{l^{2}\Delta t} = \sum_{i=1}^{N} \frac{2mv_{x,i}}{l^{2} (2l/v_{x,i})} = \frac{m}{l^3} \sum_{i=1}^{N} v_{x,i}^2 = \frac{mN}{V} \left< v_x^2\right>
+$$
+In een 3d systeem is er geen verschil tussen de snelheden: $\left< v_x^2 \right> = \left< v_y^2 \right> =\left< v_z^2 \right>$. Zo geldt dat  $\left< v_x^2 \right> = \frac{1}{3} \left< v^2 \right>$. Daarmee moet de waarde voor de druk dus gelijk zijn aan:
+$$
+    \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3}
+$$
+Met de volgende functie kan worden bepaald.
+$$
+    \frac{f}{2}kT=\frac{3}{2}kT=\frac{1}{2}m\left<v^2\right>
+$$
+$$
+    \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3} = \frac{3\cdot k\cdot T\cdot N}{3\cdot V}=\frac{k\cdot T\cdot N}{V}
+$$
+Dit geeft
+$$
+ \left< P \right>\cdot V =k\cdot T\cdot N
+$$
+Dit is gelijk aan de gaswet.
 ```
 
 
