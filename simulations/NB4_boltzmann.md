@@ -163,7 +163,7 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 # jouw antwoord
 
 def create_uniform_particles(particles):
-    """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
+    """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
     particles.clear()
     for i in range(N):
         vx = 0
@@ -399,6 +399,10 @@ norm_counts = tot_counts / 20
 
 def maxwell2d(v,a):
 ### YOUR CODE HERE ###
+
+
+plt.stairs(norm_counts, bins, fill='True')
+plt.show()
 ```
 
 ```{exercise}
