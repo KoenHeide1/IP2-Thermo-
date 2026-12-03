@@ -222,12 +222,12 @@ for i in range(num_steps):
 
 plt.plot(times,KE_x)
 plt.xlabel('tijd (s)')
-plt.ylabel('$E_{kin x}$')
+plt.ylabel('$E_{kin,x}$')
 
 plt.figure()
 plt.plot(times,KE_y)
 plt.xlabel('tijd(s)')
-plt.ylabel('$E_{kin y}$')
+plt.ylabel('$E_{kin,y}$')
 
 plt.show()
 ### YOUR CODE HERE ###
@@ -496,21 +496,23 @@ plt.xlabel('Speed')
 plt.ylabel('Count')
 tot_counts2 = 0
 
-for i in range(5000):
+for i in range(7000):
     take_time_step(particles+particles2)
-    if i % 250 == 0:
-        speeds = [np.linalg.norm(p.v) for p in particles]
-        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
-        tot_counts += partial_counts
+    if i >=2000:
+        if i % 250 == 0:
+            speeds = [np.linalg.norm(p.v) for p in particles]
+            partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+            tot_counts += partial_counts
 
-for i in range(5000):
+for i in range(7000):
     take_time_step(particles+particles2)
-    if i % 250 == 0:
-        speeds = [np.linalg.norm(p.v) for p in particles2]
-        partial_counts2, bins2 = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
-        tot_counts2 += partial_counts2
+    if i >=2000:
+        if i % 250 == 0:
+            speeds = [np.linalg.norm(p.v) for p in particles2]
+            partial_counts2, bins2 = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+            tot_counts2 += partial_counts2
 
-norm_counts = tot_counts / 20 #omdat andere deeltjes in massa verschillen moet deze 4 keer zo klein
+norm_counts = 0.5*tot_counts / 20 #omdat andere deeltjes in massa verschillen moet deze 2 keer zo klein
 norm_counts2 = tot_counts2 / 20
 plt.stairs(norm_counts, bins,)
 plt.stairs(norm_counts2, bins2,)
@@ -520,7 +522,27 @@ plt.show()
 Om de twee histogrammen over elkaar te laten vallen, moet norm_counts 4 keer zo laag zijn               
 
 ```python
+#samen temperatuur bepalen
+#fitfunctie defineren en curve fitten
+bins3=np.zeros(len(bins)-1,dtype=float)
+for i in range(len(bins)-1):
+    bins3[i]= (bins[i]+bins[i+1])/2
 
+bins4=np.zeros(len(bins2)-1,dtype=float)
+for i in range(len(bins2)-1):
+    bins4[i]= (bins2[i]+bins2[i+1])/2
+def maxwell2d(v,a):
+    return 2*a *v*np.exp(-a*v**2)
+tot_bins = bins3+bins4
+tot_counts3 = norm_counts+norm_counts2
+val,cov = curve_fit(maxwell2d,tot_bins,tot_counts3)
+print(val)
+
+
+def Temp(a,m,k):
+    return m/(2*k*a)
+mass_kg2 = 1.66e-27*(particles[0].m+particles2[0].m)/2 
+print('De temperatuur is', Temp(val,mass_kg2,Boltzmann),'+/-',np.sqrt(cov[0]), 'K')
 ```
 
 ```python
