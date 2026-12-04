@@ -32,11 +32,11 @@ Eerst roepen we de juiste pakketten van Python aan en bepalen we de waardes van 
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
-
+from scipy.constants import Boltzmann
 BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
 N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
-RADIUS = 0.3                   # Straal van moleculen
+V_0 = 1e2                       # Startsnelheid van deeltjes in m/s
+RADIUS = 0.3e-9                   # Straal van moleculen in meter
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
 ```
 
@@ -116,7 +116,7 @@ def create_particles(particles):
         vx = np.random.uniform(-V_0, V_0)
         vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
-        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+        particles.append(ParticleClass(m=1.0*1.66e-27, v=[vx, vy], r=pos, R=RADIUS)) #massa omzetten van u naar kg
 
 # note dat deze handle_collisions functie anders is dan we gedaan in brownian motion
 # controleer zelf welke van de twee functies sneller is (wat, zoals gezegd, sterk afhangt van het aantal deeltjes!)
@@ -220,15 +220,14 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
-def temperature(particles) -> float:
-    temp = 0.0 
+def temperature(particles,f,k) -> float:
+    temp = 0.0 #variabelen aanmaken voor gemiddelde temp
     gem_temp = 0.0
-    vrijheidsgraden = 2
-    k = 1.380649e-23
-    m = particles[0].m*1.66e-27
+
+    m = particles[0].m
     for p in particles:
         v = p.v[0]**2+p.v[1]**2
-        temp = (m*v)/(k*vrijheidsgraden)
+        temp = (m*v)/(k*f)
         gem_temp =gem_temp + temp
     return gem_temp
 ```
@@ -252,13 +251,13 @@ create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     #temperatuur per tijdstap
-    temperatures[i] = temperature(particles)
+    temperatures[i] = temperature(particles,2,Boltzmann)
 
 plt.figure()
 plt.xlabel('Time (nanoseconde)')
 plt.ylabel('Temperature (K)')
 # plotten van tijd tegen temperatuur
-plt.plot(times,temperatures, label = 'Temperatuur per tijd(ns)')
+plt.plot(times,temperatures, label = 'Gemiddelde temperatuur')
 plt.legend()
 plt.show()
 
@@ -365,8 +364,8 @@ for i in range(len(times)):
     
 
 plt.figure()
-plt.xlabel('Time [step]')
-plt.ylabel('Pressure [a.u.]')
+plt.xlabel('Time (s)')
+plt.ylabel('Pressure (Pascal)')
 
 plt.plot(times, pressures, '-r')
 
@@ -391,7 +390,6 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -505,7 +503,7 @@ for i in range(len(times)):
     
 
 plt.figure()
-plt.xlabel('Time [step]')
+plt.xlabel('Time (s)')
 plt.ylabel('Pressure [a.u.]')
 
 plt.plot(times, pressures, 'r.')
@@ -534,7 +532,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-Het is een logische naamgeving, omdat er een exponentiele afname is tot het bij een ander punt komt. Daarna gaat het naar het gemiddelde van de vorigaande druk. Dus de naam 'exponentieel voortschrijvend gemiddeld' is logisch.
+Dit is een vooortschrijdend gemiddelde omdat elk meetpunt een gemiddelde van de waarde van de druk is over een tijdsinterval. 
 ```
 
 
@@ -608,6 +606,18 @@ In een 3d systeem is er geen verschil tussen de snelheden: $\left< v_x^2 \right>
 $$
     \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3}
 $$
+Met de volgende functie kan worden bepaald.
+$$
+    \frac{f}{2}kT=\frac{3}{2}kT=\frac{1}{2}m\left<v^2\right>
+$$
+$$
+    \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3} = \frac{3\cdot k\cdot T\cdot N}{3\cdot V}=\frac{k\cdot T\cdot N}{V}
+$$
+Dit geeft
+$$
+ \left< P \right>\cdot V =k\cdot T\cdot N
+$$
+Dit is gelijk aan de gaswet.
 ```
 
 
@@ -653,7 +663,6 @@ plt.hist(pressures,bins=70)
 ```
 
 ```python
-#Hoi ik weet niet helemaal of dit werkt, maar we kijken wel
 
 particles = []
 N_steps = int(2000) #lengte verhogen
