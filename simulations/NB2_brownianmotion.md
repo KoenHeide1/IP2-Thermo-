@@ -78,7 +78,7 @@ In de python cell hieronder staan enkele waarden gegeven. Het aantal deeltjes $N
 ```
 
 ```{solution} ex-recap-3
-Ik heb het gezien, ook al weet ik niet per se wat de vraag is
+Het is gedaan en over nagedacht.
 
 ```{exercise} DT
 :label: ex-recap-4
@@ -106,7 +106,7 @@ N = 40                         # Aantal deeltjes in geen eenheid
 V_0 = 1                        # Startsnelheid van deeltjes in meter per seconde
 RADIUS = 0.3                   # Straal van moleculen in nanometer
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen in nanoseconde
-                               # Opdracht 4 Het is vrij onwaarschijnlijk dat er een botsing gemist wordt, omdat de DT afhankelijk is van de radius van het deeltje.
+    # Opdracht 4 Het is vrij onwaarschijnlijk dat er een botsing gemist wordt, omdat de DT afhankelijk is van de radius van het deeltje.
                                # Omdat er 2 deeltjes botsen(of een deeltje en een muur), is de afstand tussen de deeltjes maximaal 2*radius. 0.1 is veel kleiner dan dat en dus is het vrij moeilijk een botsing niet te zien. 
 ```
 
@@ -223,7 +223,7 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 ```
 
 ```{solution} ex-recap-6
-Er worden 2 for loops uitgevoerd: De eerste for loops check, of er een botsing is tussen 2 particles per particles en de tweede forloop reageert op een botsing tussen de twee.
+De tweede loop start bij 1, zodat er per paren wordt gekeken of er een botsing wordt uitgevoerd. Daarbij worden dubbele deeltjes ook niet dubbel uitgevoerd,omdat er per paren worden naar de botsing_detection wordt bekeken.
 ```
 
 ```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
