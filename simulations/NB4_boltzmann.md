@@ -161,18 +161,14 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 ```
 
 ```python tags=["NB4_uniform_particles"]
-# jouw antwoord
-
 def create_uniform_particles(particles):
-    """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
+    """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
     particles.clear()
     for i in range(N):
         vx = 0
-        vy =V_0      
+        vy = V_0        
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
-        
-
 ```
 
 
@@ -182,7 +178,6 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```
 
 ```python tags=["NB4_numsteps"]
-# Jouw antwoord
 def calculate_num_steps(L,v,dt):
     return int((2*L/v)/dt)
 num_steps = calculate_num_steps(BOX_SIZE_0,V_0,DT)
@@ -190,12 +185,12 @@ times = np.linspace(1, 100, num_steps)
 
 N = 40
 particles=[]
-KE_x = np.zeros(num_steps,dtype=float)
-KE_y = np.zeros(num_steps,dtype=float)
+KE_x = np.zeros(num_steps,dtype=float) #variabelen als arrays aanmaken
+KE_y = np.zeros(num_steps,dtype=float) 
 
 create_uniform_particles(particles)
 #kinetische energie defineren
-def Kin_energyx(self) -> float:
+def Kin_energyx(self) -> float: #functie voor kinetische energie voor x en y defineren
     KinX_tot = 0
     m = self[0].m * 1.66e-27 #omzetten naar atomaire massa-eenheden
     for p in self:
@@ -204,17 +199,16 @@ def Kin_energyx(self) -> float:
     return KinX_tot
 def Kin_energyy(self) -> float:
     KinY_tot = 0
-    m = self[0].m * 1.66e-27 #omzetten naar atomaire massa-eenheden
+    m = self[0].m * 1.66e-27 
     for p in self:
         vsq = p.v[1]**2
         KinY_tot += 0.5*m*vsq
     return KinY_tot
 
-#kinetische energie berekenen
-print(num_steps)
+#kinetische energie berekenen 
 for i in range(num_steps):
     take_time_step(particles)
-    KE_x[i]=Kin_energyx(particles)
+    KE_x[i]=Kin_energyx(particles) #i-de element in array vastleggen voor i-de tijdstap 
     
     KE_y[i]=Kin_energyy(particles)
    
@@ -224,13 +218,34 @@ plt.plot(times,KE_x)
 plt.xlabel('tijd (s)')
 plt.ylabel('$E_{kin,x}$')
 
-plt.figure()
-plt.plot(times,KE_y)
-plt.xlabel('tijd(s)')
-plt.ylabel('$E_{kin,y}$')
+def calculate_num_steps(l,v,dt):
+    return 2*l/v/dt
+n= calculate_num_steps(BOX_SIZE_0,V_0,DT)
+num_steps=int(np.round(n+0.5))
 
+
+particles = []
+Kinetische_energiex = np.zeros(num_steps, dtype=float)
+Kinetische_energiey = np.zeros(num_steps, dtype=float)
+times = np.linspace(1, num_steps, num_steps)
+
+
+
+create_particles(particles)
+for i in range(num_steps):
+    take_time_step(particles)
+    #Kinetische Energie per tijdstap
+    for pippy in particles:
+        Kinetische_energiex[i] += 1/2 * pippy.m * (pippy.v[0])**2
+        Kinetische_energiey[i] += 1/2 * pippy.m * (pippy.v[1])**2
+plt.figure()
+plt.xlabel('Tijd (nanoseconde)')
+plt.ylabel('Kinetische Energie (Joule)')
+# plotten van tijd tegen temperatuur
+plt.plot(times,Kinetische_energiex, label = 'Kinetische energie in x per tijd(ns)')
+plt.plot(times,Kinetische_energiey, label = 'Kinetische energie in y per tijd(ns)')
+plt.legend()
 plt.show()
-### YOUR CODE HERE ###
 ```
 
 <!-- #region tags=[] -->
@@ -405,8 +420,6 @@ Er geldt: $T = \frac{m}{2k\alpha}$
 
 
 ```python tags=["NB4_maxwell2d"]
-
-
 particles = []
 num_bins = 20
 tot_counts = np.zeros(num_bins, dtype=float)
@@ -419,11 +432,10 @@ create_uniform_particles(particles)
 
 for i in range(7000):
     take_time_step(particles)
-    if i >= 2000:
-        if i % 250 == 0:
-            speeds = [np.linalg.norm(p.v) for p in particles]
-            partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
-            tot_counts += partial_counts
+    if i % 250 == 0 and i>=2000:
+        speeds = [np.linalg.norm(p.v) for p in particles]
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+        tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
 plt.stairs(norm_counts, bins, fill='True')
@@ -435,7 +447,6 @@ for i in range(len(bins)-1):
 def maxwell2d(v,a):
     return 2*a *v*np.exp(-a*v**2)
 val,cov = curve_fit(maxwell2d,bins2,norm_counts)
-print(val)
 #testarray
 bins_test = np.linspace(np.min(bins),np.max(bins),601)
 bins_test2 = np.linspace(np.min(bins2),np.max(bins2),600)
@@ -447,6 +458,11 @@ def Temp(a,m,k):
     return m/(2*k*a)
 mass_kg = particles[0].m*1.66e-27 #massa van u naar kg
 print('De temperatuur is', Temp(val,mass_kg,Boltzmann))
+### YOUR CODE HERE ###
+
+
+plt.stairs(norm_counts, bins, fill='True')
+plt.show()
 ```
 
 ```{exercise}
@@ -498,11 +514,10 @@ tot_counts2 = 0
 
 for i in range(7000):
     take_time_step(particles+particles2)
-    if i >=2000:
-        if i % 250 == 0:
-            speeds = [np.linalg.norm(p.v) for p in particles]
-            partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
-            tot_counts += partial_counts
+    if i % 250 == 0 and i >=2000:
+        speeds = [np.linalg.norm(p.v) for p in particles]
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+        tot_counts += partial_counts
 
 for i in range(7000):
     take_time_step(particles+particles2)
@@ -512,7 +527,7 @@ for i in range(7000):
             partial_counts2, bins2 = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
             tot_counts2 += partial_counts2
 
-norm_counts = 0.5*tot_counts / 20 #omdat andere deeltjes in massa verschillen moet deze 2 keer zo klein
+norm_counts = tot_counts / 40 #met delen door 20 zijn de counts 2x zo groot als counts2, dus deze moet de twee worden gedeeld
 norm_counts2 = tot_counts2 / 20
 plt.stairs(norm_counts, bins,)
 plt.stairs(norm_counts2, bins2,)
@@ -543,12 +558,4 @@ def Temp(a,m,k):
     return m/(2*k*a)
 mass_kg2 = 1.66e-27*(particles[0].m+particles2[0].m)/2 
 print('De temperatuur is', Temp(val,mass_kg2,Boltzmann),'+/-',np.sqrt(cov[0]), 'K')
-```
-
-```python
-
-```
-
-```python
-
 ```

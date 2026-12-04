@@ -6,8 +6,8 @@ project:
   # description:
   # keywords: []
   authors: 
-    - name: Freek Pols
-    - name: Roel Smit
+    - name: Koen Heide
+    - name: Vivienne
 
   github: https://github.com/KoenHeide1/IP2-Thermo-
   plugins:

@@ -33,12 +33,13 @@ YT van an
 
 We beginnen weer met de noodzakelijke pakketten en de constanten. Daar voegen we nu een constante aan toe: de startsnelheid van de zuiger. 
 
-% ```{exercise} Startwaardes
-% :label: ex-arbeid-01
-% Neem de constanten die je in het vorige werkblad hebt gekozen hieronder over. Let op dat de snelheid van de zuiger tien maal zo laag is als de startsnelheid van de deeltjes.
-%  ```
+ ```{exercise} Startwaardes
+ :label: ex-arbeid-01
+ Neem de constanten die je in het vorige werkblad hebt gekozen hieronder over. Let op dat de snelheid van de zuiger tien maal zo laag is als de startsnelheid van de deeltjes.
+  ```
 
 ```python
+
 # ruimte voor uitwerking
 
 import numpy as np
@@ -46,14 +47,13 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 from scipy.optimize import curve_fit
 
-BOX_SIZE_0 = 10              # Hoogte en lengte startvolume in nm
+BOX_SIZE_0 = 10 *1e-9             # Hoogte en lengte startvolume in m
 N = 40                       # Aantal deeltjes
-V_0 = 0.4                    # Startsnelheid van deeltjes in nm per ps
-RADIUS = 0.3                 # Straal van moleculen in nm
-DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
+V_0 = 0.4 *1e3                     # Startsnelheid van deeltjes in nm per ns dus m per s
+RADIUS = 0.3* 1e-9                 # Straal van moleculen in m
+DT = (0.1 * RADIUS / V_0 )*1e-12     # Tijdstap in s (kort om geen botsing te missen)
 V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
 # (negatief betekent zowel links als rechts naar binnen gericht)
-
 ```
 
 Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
@@ -163,7 +163,7 @@ def create_particles(particles):
     
 def temperature(particles) -> float:
     # De oplossing van je vorige werkblad
-    ### YOUR CODE HERE ###
+    #
     return 0.0
         
 def handle_collisions(particles):
