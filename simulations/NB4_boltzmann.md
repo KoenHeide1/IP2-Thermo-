@@ -162,15 +162,13 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 
 ```python tags=["NB4_uniform_particles"]
 def create_uniform_particles(particles):
-    """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
+    """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
     particles.clear()
     for i in range(N):
         vx = 0
-        vy =V_0
+        vy = V_0        
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
-        
-
 ```
 
 
@@ -220,11 +218,33 @@ plt.plot(times,KE_x)
 plt.xlabel('tijd (s)')
 plt.ylabel('$E_{kin,x}$')
 
-plt.figure()
-plt.plot(times,KE_y)
-plt.xlabel('tijd(s)')
-plt.ylabel('$E_{kin,y}$')
+def calculate_num_steps(l,v,dt):
+    return 2*l/v/dt
+n= calculate_num_steps(BOX_SIZE_0,V_0,DT)
+num_steps=int(np.round(n+0.5))
 
+
+particles = []
+Kinetische_energiex = np.zeros(num_steps, dtype=float)
+Kinetische_energiey = np.zeros(num_steps, dtype=float)
+times = np.linspace(1, num_steps, num_steps)
+
+
+
+create_particles(particles)
+for i in range(num_steps):
+    take_time_step(particles)
+    #Kinetische Energie per tijdstap
+    for pippy in particles:
+        Kinetische_energiex[i] += 1/2 * pippy.m * (pippy.v[0])**2
+        Kinetische_energiey[i] += 1/2 * pippy.m * (pippy.v[1])**2
+plt.figure()
+plt.xlabel('Tijd (nanoseconde)')
+plt.ylabel('Kinetische Energie (Joule)')
+# plotten van tijd tegen temperatuur
+plt.plot(times,Kinetische_energiex, label = 'Kinetische energie in x per tijd(ns)')
+plt.plot(times,Kinetische_energiey, label = 'Kinetische energie in y per tijd(ns)')
+plt.legend()
 plt.show()
 ```
 
@@ -438,6 +458,11 @@ def Temp(a,m,k):
     return m/(2*k*a)
 mass_kg = particles[0].m*1.66e-27 #massa van u naar kg
 print('De temperatuur is', Temp(val,mass_kg,Boltzmann))
+### YOUR CODE HERE ###
+
+
+plt.stairs(norm_counts, bins, fill='True')
+plt.show()
 ```
 
 ```{exercise}
