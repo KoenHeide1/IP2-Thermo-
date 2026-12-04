@@ -106,7 +106,7 @@ N = 40                         # Aantal deeltjes in geen eenheid
 V_0 = 1                        # Startsnelheid van deeltjes in meter per seconde
 RADIUS = 0.3                   # Straal van moleculen in nanometer
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen in nanoseconde
-                               # Het is vrij onwaarschijnlijk dat er een botsing gemist wordt, omdat de DT afhankelijk is van de radius van het deeltje.
+                               # Opdracht 4 Het is vrij onwaarschijnlijk dat er een botsing gemist wordt, omdat de DT afhankelijk is van de radius van het deeltje.
                                # Omdat er 2 deeltjes botsen(of een deeltje en een muur), is de afstand tussen de deeltjes maximaal 2*radius. 0.1 is veel kleiner dan dat en dus is het vrij moeilijk een botsing niet te zien. 
 ```
 

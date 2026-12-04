@@ -31,6 +31,7 @@ Wellicht heb je bovenstaande al eens gezien met het programma Coach. Anders dan 
 We nemen als voorbeeld twee fietsers, waarbij de fietser 1 een eenparige beweging uitvoert en fietser 2 een eenparig versnelde beweging:
 
 ```python
+#Juiste notebook
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -66,7 +67,7 @@ N = int(t_e/dt2)+1
 t2 = np.arange(0,t_e+dt2,dt2) #s
 
 # fietser 1
-x_12 = np.zeros(N)          #m     maakt array van lengte N met alleen maar waarde 0.
+x_12 = np.zeros(N)          #m    
 v_12 = 5                    #m/s
 
 # fietser 2
@@ -89,16 +90,15 @@ plt.ylabel('$x$(m)')
 
 
 
-plt.plot(t,x_1,'g.', markersize=5, label='fietser 1 met dt 0.25')
+plt.plot(t,x_1,'g.', markersize=5, label='fietser 1 met dt 0.25') 
 plt.plot(t,x_2,'k.', markersize=5, label='fietser 2 met dt 0.25')
 plt.plot(t2,x_12,'r.', markersize=5, label='fietser 1 met dt 1')
 plt.plot(t2,x_22,'b.', markersize=5, label='fietser 2 met dt 2')
 plt.legend()
+plt.title('Fietsers')
 plt.show()
 
-print(np.max(x_1))
-print(np.max(x_2))
-print(np.max(t))
+
 ```
 
 Wat op zou kunnen vallen is dat de snelheid in een cel constant gehouden wordt ($x_i = v_i\cdot\Delta t$), terwijl de snelheid tijdens het tijdsinterval $\Delta t$ toeneemt. De oplossing is dus een benadering van de exacte oplossing, maar door deze methode (Euler explicit forward), moeten we wel voorzichtig zijn met de grootte van het tijdsinterval.
@@ -223,7 +223,7 @@ for particle in particle_array:
 plt.xlabel('x')
 plt.ylabel('y')
 plt.show()
-
+plt.title('Plaats van de particles')
 
 ```
 
@@ -265,7 +265,6 @@ En als je wilt gaan voor een uitdaging:
 ```
 
 ```python
-### YOUR CODE HERE ###
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -276,20 +275,18 @@ Particles=np.array([])
 for i in range(N):
     random = np.random.uniform(-5,5)
     Particles = np.append(Particles,ParticleClass(m=1.0, v=[random, 0.01], r=[i, 0.0],R=1.0))
-    print(str(Particles[i].r))
 for particle in Particles:
-    plt.plot(particle.r[0],particle.r[1],'k.')
+    plt.plot(particle.r[0],particle.r[1],'k.', label = 'Originele punten')
 
 for j in range(5):
     for particle, particle_object in enumerate(Particles):
-        particle_object.update_position(1.0)
+        particle_object.update_position()
         for particle in particle_array:
-            plt.plot(particle.r[0],particle.r[1],'g.')
-for k in range(N):
-    print(str(Particles[k].r))
+            plt.plot(particle.r[0],particle.r[1],'r.', label ='Nieuwe punten')
 
-    
 
+plt.ylabel('$ y (m)$')    
+plt.xlabel('$ x (m)$')
 ```
 
 Onze simulaties worden snel “zwaar”. Er moeten veel berekeningen gedaan worden en dat kost nu eenmaal tijd. Nu is het wel zo dat sommige berekeningen meer tijd kosten dan anderen. Om te kijken of een stukje code geoptimaliseerd kan worden, moeten we een timer maken. Dat kan met onderstaande code:
@@ -342,11 +339,11 @@ Met de MyST extentie in jupyterlab kun je gebruik maken van [eval](https://mystm
 ```
 
 ```{solution} ex-intro-3
-De runtime is {eval}`<naam variabele>` korter.
+De runtime is {eval}`Verschil` korter.
 ```
 
 ```python
-
+#Zie de cell hierboven
 ```
 
 ## Aan de slag met deeltjes
@@ -484,7 +481,7 @@ def update(frame):
     return dot,
 
 # Create animation
-ani = FuncAnimation(fig, update, frames=range(200), init_func=init, blit=True, interval=50)
+ani = FuncAnimation(fig, update, frames=range(200), init_func=init, blit=True, interval=33)
 
 # For Jupyter notebook:
 from IPython.display import HTML
@@ -508,7 +505,7 @@ def update_loopingbox(frame):
     dot.set_data([particle.r[0]], [particle.r[1]])
     if particle.r[0]>=10:
         particle.r[0]=-10
-### YOUR CODE HERE ###
+#positie veranderen naar andere kant
     if particle.r[0] > 10:
         particle.r[0] =-10
     if particle.r[0] < -10:
@@ -542,7 +539,7 @@ def init():
     return dot,
 
 # Create animation
-ani = FuncAnimation(fig, update, frames=range(200), init_func=init, blit=True, interval=50)
+ani = FuncAnimation(fig, update_loopingbox, frames=range(200), init_func=init, blit=True, interval=33)
 
 # For Jupyter notebook:
 from IPython.display import HTML
@@ -599,7 +596,7 @@ def init():
     return dot,
 
 # Create animation
-ani = FuncAnimation(fig, update, frames=range(200), init_func=init, blit=True, interval=50)
+ani = FuncAnimation(fig, update_hardwall, frames=range(200), init_func=init, blit=True, interval=33)
 
 # For Jupyter notebook:
 from IPython.display import HTML
@@ -703,7 +700,6 @@ class ParticleClass:
     def update_velocity(self, a):
         self.v[1] += a*dt
 
-a=-9.81
 dt = 0.1         # time step
 num_steps = 500
 a_y = -9.81
@@ -719,12 +715,11 @@ class ParticleClass:
     def update_position(self):
         self.r += self.v * dt
     
-    def update_velocity_x(self,a_x):
+    def update_velocity_x(self,a_x): #snelheid in x en y aanpassen
         self.v[0] += a_x*dt
     def update_velocity_y(self, a_y):
         self.v[1] += a_y*dt
 particle = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0) 
-### YOUR CODE HERE ###
 # Create the figure and axis
 
 fig, ax = plt.subplots()
@@ -735,7 +730,7 @@ ax.set_title("Particle Animation")
 ax.set_xlabel("x")
 ax.set_ylabel("y")
 
-def update_hardwall2(frame):
+def update_hardwall2(frame): 
     particle.update_position()
     particle.update_velocity_y(a_y)
     dot.set_data([particle.r[0]], [particle.r[1]])
@@ -776,6 +771,8 @@ ani = FuncAnimation(fig, update_hardwall2, frames=range(200), init_func=init, bl
 from IPython.display import HTML
 HTML(ani.to_jshtml())
 
+
+#Het enige probleem is dat deze bij een aanraking met de y = -10 as door de grond valt.
 ```
 
 ```{exercise}
@@ -1304,16 +1301,16 @@ def update(frame):
         counter=counter+1
 
     dot.set_data([particleB.r[0]], [particleB.r[1]])
-    if (particleB.r[0]-particleB.R)**2>100: 
-        particleB.v[0] = -particleB.v[0]
+    #if (particleB.r[0]-particleB.R)**2>100: 
+        #particleB.v[0] = -particleB.v[0]
 
-    if particleB.r[1]**2>100: 
-        particleB.v[1] = -particleB.v[1]
+    #if particleB.r[1]**2>100: 
+        #particleB.v[1] = -particleB.v[1]
 
     return dot, counter_text
 
 # Create animation
-ani = FuncAnimation(fig, update, frames=range(250), init_func=init, blit=True, interval=20)
+ani = FuncAnimation(fig, update, frames=range(num_steps), init_func=init, blit=True, interval=20)
 
 # For Jupyter notebook:
 from IPython.display import HTML
@@ -1322,4 +1319,8 @@ HTML(ani.to_jshtml())
 
 ```{exercise}
 Klaar? Bekijk de twee versies, kies de beste en doe een `Pull Request` naar `Main`. Je partner reviewt de code, doet eventueel suggesties. Je partner is ook degene die uiteindelijke  de Pull Request goed keurt.
+```
+
+```python
+
 ```
