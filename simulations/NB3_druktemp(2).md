@@ -161,7 +161,7 @@ for p in particles:
     plt.plot(p.r[0], p.r[1], 'k.', ms=25)
     plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
               head_width=0.05, head_length=0.1, color='red')
-plt.plot(particles[0].r[0],particles[0].r[1], 'b.', ms=25)
+plt.plot(particles[0].r[0],particles[0].r[1], 'r.', ms=25)
 plt.show()
 ```
 
@@ -175,7 +175,6 @@ Laten we het eerst zo eenvoudig mogelijk maken en controleren of het lukt om hon
 Als resultaat beperken we ons tot het plotten van de posities van de deeltjes en hun snelheden.
 
 ```python tags=[]
-
 # doorlopen van de simulatie
 for i in range(100):
     take_time_step(particles)
@@ -221,7 +220,6 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
-
 def temperature(particles) -> float:
     temp = 0.0 
     gem_temp = 0.0
@@ -233,7 +231,6 @@ def temperature(particles) -> float:
         temp = (m*v)/(k*vrijheidsgraden)
         gem_temp =gem_temp + temp
     return gem_temp
-
 ```
 
 <!-- #region tags=[] -->
@@ -375,7 +372,6 @@ plt.plot(times, pressures, '-r')
 
 plt.show()
 
-#Vivienne heeft het antwoord wel vgm
 ```
 
 <!-- #region tags=[] -->
