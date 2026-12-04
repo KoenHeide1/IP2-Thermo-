@@ -653,7 +653,7 @@ Je ziet dat de druk een statistisch bepaalde grootheid is die met de tijd variee
 ```
 
 ```python
-
+#Hoi ik weet niet helemaal of dit werkt, maar we kijken wel
 
 
 ```
