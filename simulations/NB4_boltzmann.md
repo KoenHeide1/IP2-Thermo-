@@ -161,14 +161,12 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 ```
 
 ```python tags=["NB4_uniform_particles"]
-# jouw antwoord
-
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
     for i in range(N):
         vx = 0
-        vy =V_0      
+        vy =V_0
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
         
@@ -182,7 +180,6 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```
 
 ```python tags=["NB4_numsteps"]
-# Jouw antwoord
 def calculate_num_steps(L,v,dt):
     return int((2*L/v)/dt)
 num_steps = calculate_num_steps(BOX_SIZE_0,V_0,DT)
@@ -211,7 +208,6 @@ def Kin_energyy(self) -> float:
     return KinY_tot
 
 #kinetische energie berekenen
-print(num_steps)
 for i in range(num_steps):
     take_time_step(particles)
     KE_x[i]=Kin_energyx(particles)
@@ -230,7 +226,6 @@ plt.xlabel('tijd(s)')
 plt.ylabel('$E_{kin,y}$')
 
 plt.show()
-### YOUR CODE HERE ###
 ```
 
 <!-- #region tags=[] -->
@@ -405,8 +400,6 @@ Er geldt: $T = \frac{m}{2k\alpha}$
 
 
 ```python tags=["NB4_maxwell2d"]
-
-
 particles = []
 num_bins = 20
 tot_counts = np.zeros(num_bins, dtype=float)
@@ -434,7 +427,6 @@ for i in range(len(bins)-1):
 def maxwell2d(v,a):
     return 2*a *v*np.exp(-a*v**2)
 val,cov = curve_fit(maxwell2d,bins2,norm_counts)
-print(val)
 #testarray
 bins_test = np.linspace(np.min(bins),np.max(bins),601)
 bins_test2 = np.linspace(np.min(bins2),np.max(bins2),600)
@@ -541,12 +533,4 @@ def Temp(a,m,k):
     return m/(2*k*a)
 mass_kg2 = 1.66e-27*(particles[0].m+particles2[0].m)/2 
 print('De temperatuur is', Temp(val,mass_kg2,Boltzmann),'+/-',np.sqrt(cov[0]), 'K')
-```
-
-```python
-
-```
-
-```python
-
 ```
