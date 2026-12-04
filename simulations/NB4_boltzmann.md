@@ -185,12 +185,12 @@ times = np.linspace(1, 100, num_steps)
 
 N = 40
 particles=[]
-KE_x = np.zeros(num_steps,dtype=float)
-KE_y = np.zeros(num_steps,dtype=float)
+KE_x = np.zeros(num_steps,dtype=float) #variabelen als arrays aanmaken
+KE_y = np.zeros(num_steps,dtype=float) 
 
 create_uniform_particles(particles)
 #kinetische energie defineren
-def Kin_energyx(self) -> float:
+def Kin_energyx(self) -> float: #functie voor kinetische energie voor x en y defineren
     KinX_tot = 0
     m = self[0].m * 1.66e-27 #omzetten naar atomaire massa-eenheden
     for p in self:
@@ -199,16 +199,16 @@ def Kin_energyx(self) -> float:
     return KinX_tot
 def Kin_energyy(self) -> float:
     KinY_tot = 0
-    m = self[0].m * 1.66e-27 #omzetten naar atomaire massa-eenheden
+    m = self[0].m * 1.66e-27 
     for p in self:
         vsq = p.v[1]**2
         KinY_tot += 0.5*m*vsq
     return KinY_tot
 
-#kinetische energie berekenen
+#kinetische energie berekenen 
 for i in range(num_steps):
     take_time_step(particles)
-    KE_x[i]=Kin_energyx(particles)
+    KE_x[i]=Kin_energyx(particles) #i-de element in array vastleggen voor i-de tijdstap 
     
     KE_y[i]=Kin_energyy(particles)
    
