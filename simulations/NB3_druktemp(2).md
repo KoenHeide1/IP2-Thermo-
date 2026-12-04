@@ -202,7 +202,7 @@ Het boek behandelt de microscopische formules helemaal niet, maar de thermische 
 De temperatuur wordt gegeven door:
 
 $$
-    \frac{f}{2}kT=\frac{1}{2}m\left<v^2\right>
+    \frac{f}{2}kT=\frac{1}{2}m\left< v^2\right>
 $$
 
 Hierbij is 
