@@ -532,9 +532,11 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-Dit is een vooortschrijdend gemiddelde omdat elk meetpunt een gemiddelde van de waarde van de druk is over een tijdsinterval. 
-```
 
+```
+Dit is een voortschrijdend gemiddelde omdat elk meetpunt een gemiddelde van de waarde van de druk is over een tijdsinterval. Hierdoor is de ruis verminderd. Dit is ook exponentieel voortschrijdend.
+Omdat de weging van elke waarden in het verleden lager wordt gewogen. Uit een uitbereiding van de functie naar $P_{i-2}$ is te zien van de weging van $P_{i-2}$ gelijk is aan $(1-\alpha)^2$ met $\alpha$
+kleiner of gelijk aan 1 komt uit dat $(1-\alpha)^2$ kleiner is dan $(1-\alpha)$. Dus heet deze techniek een exponentieel voortschrijdend gemiddelde
 
 Om te voorspellen welke waarde de druk hier dan wel krijgt, moeten we de formule verder ontwikkelen. We hebben al gezien dat de druk ten gevolge van de stoot op de wand werd gegeven door:
 
