@@ -419,11 +419,10 @@ create_uniform_particles(particles)
 
 for i in range(7000):
     take_time_step(particles)
-    if i >= 2000:
-        if i % 250 == 0:
-            speeds = [np.linalg.norm(p.v) for p in particles]
-            partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
-            tot_counts += partial_counts
+    if i % 250 == 0 and i>=2000:
+        speeds = [np.linalg.norm(p.v) for p in particles]
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+        tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
 plt.stairs(norm_counts, bins, fill='True')
@@ -498,11 +497,10 @@ tot_counts2 = 0
 
 for i in range(7000):
     take_time_step(particles+particles2)
-    if i >=2000:
-        if i % 250 == 0:
-            speeds = [np.linalg.norm(p.v) for p in particles]
-            partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
-            tot_counts += partial_counts
+    if i % 250 == 0 and i >=2000:
+        speeds = [np.linalg.norm(p.v) for p in particles]
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+        tot_counts += partial_counts
 
 for i in range(7000):
     take_time_step(particles+particles2)
@@ -512,7 +510,7 @@ for i in range(7000):
             partial_counts2, bins2 = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
             tot_counts2 += partial_counts2
 
-norm_counts = 0.5*tot_counts / 20 #omdat andere deeltjes in massa verschillen moet deze 2 keer zo klein
+norm_counts = tot_counts / 40 #met delen door 20 zijn de counts 2x zo groot als counts2, dus deze moet de twee worden gedeeld
 norm_counts2 = tot_counts2 / 20
 plt.stairs(norm_counts, bins,)
 plt.stairs(norm_counts2, bins2,)
