@@ -529,12 +529,12 @@ for i in range(7000):
 
 norm_counts = tot_counts / 40 #met delen door 20 zijn de counts 2x zo groot als counts2, dus deze moet de twee worden gedeeld
 norm_counts2 = tot_counts2 / 20
-plt.stairs(norm_counts, bins,)
+plt.stairs(norm_counts, bins,)20
 plt.stairs(norm_counts2, bins2,)
 plt.show()
 ```
 
-Om de twee histogrammen over elkaar te laten vallen, moet norm_counts 4 keer zo laag zijn               
+Om de twee histogrammen over elkaar te laten vallen, moet norm_counts 2 met 40 worden gedeeld ipv               
 
 ```python
 #samen temperatuur bepalen
