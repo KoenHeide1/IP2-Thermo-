@@ -59,6 +59,21 @@ V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger
 Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
 
 ```python
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from scipy.optimize import curve_fit
+
+BOX_SIZE_0 = 10 *1e-9             # Hoogte en lengte startvolume in m
+N = 40                       # Aantal deeltjes
+V_0 = 0.4 *1e3                     # Startsnelheid van deeltjes in nm per ns dus m per s
+RADIUS = 0.3* 1e-9                 # Straal van moleculen in m
+DT = (0.1 * RADIUS / V_0 )*1e-12     # Tijdstap in s (kort om geen botsing te missen)
+V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
+# (negatief betekent zowel links als rechts naar binnen gericht)
+
+
+
 class ParticleClass:
     def __init__(self, m, v, r, R):
         """ maakt een deeltje (constructor) """
@@ -161,9 +176,15 @@ def create_particles(particles):
         y = np.random.uniform(-box_height/2 + RADIUS, box_height/2 - RADIUS)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
     
-def temperature(particles) -> float:
-    # De oplossing van je vorige werkblad
-    #
+def temperature(particles,f,k) -> float:
+    temp = 0.0 #variabelen aanmaken voor gemiddelde temp
+    gem_temp = 0.0
+
+    m = particles[0].m
+    for p in particles:
+        v = p.v[0]**2+p.v[1]**2
+        temp = (m*v)/(k*f)
+        gem_temp =gem_temp + temp
     return 0.0
         
 def handle_collisions(particles):
