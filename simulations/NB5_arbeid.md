@@ -188,7 +188,8 @@ def temperature(particles) -> float:
         v = p.v[0]**2+p.v[1]**2
         temp = (m*v)/(k*vrijheidsgraden)
         gem_temp =gem_temp + temp
-    return 0.0
+    return gem_temp
+    #dit heb ik aangepast, er stond eerst 0.0, maar dat lijkt me niet handig, want wat je ook doet, het resulteert altijd in 0.0.
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -332,12 +333,27 @@ Pas de code voor de functie `left_right_collisison` hieronder aan. Om het eenvou
 def left_right_collision(particle: ParticleClass):
     """ verzorgen van botsingen met wand links en rechts, die als zuiger kunnen bewegen """
     global box_length, v_piston, impulse_outward
+    box_length = box_length + v_piston*DT
     if particle.r[0] > box_length/2 - particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
-        ### YOUR CODE HERE ###
+        particle.v[0] *= -1
+        particle.r[0] = particle.r[0] *(box_length/2 - particle.R)
+        impulse_outward +=particle.momentum[0] * 2
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
-        ### YOUR CODE HERE ###
+        particle.v[0] *= -1
+        particle.r[0] = particle.r[0] *(-box_length/2 + particle.R)
+        impulse_outward +=particle.momentum[0] * 2 
+
+
+
+def left_right_collision(particle: ParticleClass):
+    """ botsingen met wanden links en rechts controleren en totale stoot bepalen """
+    global impulse_outward, box_length
+    if abs(particle.r[0]) + particle.R > box_length / 2:
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] *= -1
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
