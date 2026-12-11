@@ -59,6 +59,14 @@ V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger
 Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
 
 ```python
+BOX_SIZE_0 = 10              # Hoogte en lengte startvolume in nm
+N = 40                       # Aantal deeltjes
+V_0 = 0.4                    # Startsnelheid van deeltjes in nm per ps
+RADIUS = 0.3                 # Straal van moleculen in nm
+DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
+V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
+# (negatief betekent zowel links als rechts naar binnen gericht)
+
 class ParticleClass:
     def __init__(self, m, v, r, R):
         """ maakt een deeltje (constructor) """
@@ -162,9 +170,16 @@ def create_particles(particles):
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
     
 def temperature(particles) -> float:
-    # De oplossing van je vorige werkblad
-    #
-    return 0.0
+    temp = 0.0 
+    gem_temp = 0.0
+    vrijheidsgraden = 2
+    k = 1.380649e-23
+    m = particles[0].m*1.66e-27
+    for p in particles:
+        v = p.v[0]**2+p.v[1]**2
+        temp = (m*v)/(k*vrijheidsgraden)
+        gem_temp =gem_temp + temp
+    return gem_temp
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -310,10 +325,56 @@ def left_right_collision(particle: ParticleClass):
     global box_length, v_piston, impulse_outward
     if particle.r[0] > box_length/2 - particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
-        ### YOUR CODE HERE ###
+        particle.v[0] *= -1
+        particle.r[0] = particle.r[0] *(box_length/2 - particle.R)
+        impulse_outward +=particle.momentum[0] * 2
+        #Ik moet nog iets doen met v_piston
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
-        ### YOUR CODE HERE ###
+        particle.v[0] *= -1
+        particle.r[0] = particle.r[0] *(-box_length/2 + particle.R)
+        impulse_outward +=particle.momentum[0] * 2 
+        #Ik moet nog iets doen met v_piston
+
+# Deel van de animated simulatie
+from matplotlib.animation import FuncAnimation
+from IPython.display import HTML
+
+fig, ax = plt.subplots()
+ax.set_xlabel('x')
+ax.set_ylabel('y')
+ax.set_xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+ax.set_ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+ax.set_aspect('equal')
+dot, = ax.plot([], [], 'ro', ms=14);
+
+def init():
+    dot.set_data([], [])
+    return dot,
+
+
+# we kiezen het aantal datapunten zodat het volume tot 1/2 van het begin volume reduceert
+num_steps = round(1/2 * BOX_SIZE_0 / (2 * -V_PISTON_0 * DT))
+
+particles = []
+volumes = np.zeros(num_steps, dtype=float)
+temperatures = np.zeros(num_steps, dtype=float)
+
+box_length = BOX_SIZE_0         # zetten zuiger terug
+v_piston = V_PISTON_0
+create_particles(particles)     # resetten deeltjes     
+
+def update(frame):
+    take_time_step(particles)
+    dot.set_data([p.r[0] for p in particles], [p.r[1] for p in particles])
+    volumes[frame] = box_length * box_height
+    temperatures[frame] = temperature(particles)
+    return dot,
+    
+ani = FuncAnimation(fig, update, frames=int(num_steps), init_func=init, blit=True, interval=50)
+HTML(ani.to_jshtml())
+
+
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
@@ -378,9 +439,12 @@ create_particles(particles)     # resetten deeltjes
 
 for i in range(num_steps):
     take_time_step(particles)
-    # RUIMTE VOOR UITWERKING
-    ### YOUR CODE HERE ###
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
 
+plt.plot(volumes,pressures,'r.')
+plt.xlabel('Volume')
+plt.ylabel('Druk')
 # PLOT GRAFIEK
 ```
 
@@ -394,9 +458,9 @@ _hint: dit is een experiment waarbij de wanden bewegen en de arbeid dus verander
 ```
 
 ```{solution} ex-arbeid-05
-Jouw antwoord hier...
+We verwachten hier een factor $-2$. De formule voor de druk en het volume is: $$P\cdot V^{2} = C$$ Dit kan worden omgeschreven tot $$P=\frac{C}{V^{2}}$$ Dit is gelijk aan: $$P = C\cdot V^{-2}$$
 
-### YOUR CODE HERE ###
+
 
 ```
 
@@ -408,15 +472,45 @@ Wat is de eis voor een ideaal gas waar onze simulatie niet aan voldoet? Wat zou 
 ```
 
 ```{solution} ex-arbeid-07
-Jouw antwoord hier...
+De eisen voor een ideaal gas is het voldoen aan de gaswet, geen volume hebben, geen krachten met elkaar hebben en perfect elastisch botsen. Het makkelijkste zou zijn de gaswet toe te passen. Deze bevat namelijk al de gewenste druk en volume. Daarbij hoeft alleen de temperatuur te weten, om de exponent beter te laten kloppen.
 
-### YOUR CODE HERE ###
+Het makkelijkste zou zijn de radius van de deeltjes naar 0 te zetten. Zo is er geen volume, komen er minder botsingen en is er een lagere druk. Dit is bovendien ook makkelijk te doen, zo lijkt het. Maar aangezien de DT dan 0 is, wordt er door 0 gedeeld en loopt de berekening vast.
+
+
 ```
 
 ```python
 # Ruimte voorverificatie als je dat wilt
-
+BOX_SIZE_0 = 10              # Hoogte en lengte startvolume in nm
+N = 40                       # Aantal deeltjes
+V_0 = 0.4                    # Startsnelheid van deeltjes in nm per ps
+RADIUS = 0.0000001                # Straal van moleculen in nm
+DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
+V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
+# (negatief betekent zowel links als rechts naar binnen gericht)
 ### YOUR CODE HERE ###
+
+# breid deze code uit met jouw antwoord
+
+num_steps = round(1/2 * BOX_SIZE_0 / (2 * -V_PISTON_0 * DT))
+particles = []
+volumes = np.zeros(num_steps, dtype=float)
+pressures = np.zeros(num_steps, dtype=float)
+
+pressure = 0.0
+box_length = BOX_SIZE_0         # zetten zuiger terug
+v_piston = V_PISTON_0
+create_particles(particles)     # resetten deeltjes 
+
+for i in range(num_steps):
+    take_time_step(particles)
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
+
+plt.plot(volumes,pressures,'r.')
+plt.xlabel('Volume')
+plt.ylabel('Druk')
+# PLOT GRAFIEK
 ```
 
 ## Eerste hoofdwet
