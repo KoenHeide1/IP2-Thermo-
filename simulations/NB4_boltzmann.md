@@ -27,10 +27,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 from scipy.optimize import curve_fit
-
+from scipy.constants import Boltzmann
 BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
 N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
+V_0 = 1                       # Startsnelheid van deeltjes in km/s
 RADIUS = 0.3                   # Straal van moleculen
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
 ```
@@ -124,6 +124,7 @@ def take_time_step(particles):
         p.update_position()
     handle_collisions(particles)
     handle_walls(particles)  
+%whos
 ```
 
 ## Eerste simulatie ter controle
@@ -160,17 +161,14 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 ```
 
 ```python tags=["NB4_uniform_particles"]
-# jouw antwoord
-
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
     particles.clear()
     for i in range(N):
         vx = 0
-        vy =V_0      
+        vy = V_0        
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
-        
 ```
 
 
@@ -180,31 +178,83 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```
 
 ```python tags=["NB4_numsteps"]
-# Jouw antwoord
-
-def calculate_num_steps(l,v,dt):
-    return int(2*l/v/dt+0.5)
+def calculate_num_steps(L,v,dt):
+    return int((2*L/v)/dt)
 num_steps = calculate_num_steps(BOX_SIZE_0,V_0,DT)
-print(num_steps)
+times = np.linspace(1, 100, num_steps)
 
-particles = []
-times = np.linspace(1,num_steps,num_steps)
-Kinetische_energiex = np.zeros(num_steps)
-Kinetische_energiey = np.zeros(num_steps)
+N = 40
+particles=[]
+KE_x = np.zeros(num_steps,dtype=float) #variabelen als arrays aanmaken
+KE_y = np.zeros(num_steps,dtype=float) 
 
 create_uniform_particles(particles)
+#kinetische energie defineren
+def Kin_energyx(self) -> float: #functie voor kinetische energie voor x en y defineren
+    KinX_tot = 0
+    m = self[0].m * 1.66e-27 #omzetten naar atomaire massa-eenheden
+    for p in self:
+        vsq = p.v[0]**2
+        KinX_tot += 0.5*m*vsq
+    return KinX_tot
+def Kin_energyy(self) -> float:
+    KinY_tot = 0
+    m = self[0].m * 1.66e-27 
+    for p in self:
+        vsq = p.v[1]**2
+        KinY_tot += 0.5*m*vsq
+    return KinY_tot
+
+#kinetische energie berekenen 
 for i in range(num_steps):
     take_time_step(particles)
-    for p in particles:
-        Kinetische_energiex[i] += 0.5 * p.m * (p.v[0])**2
-        Kinetische_energiey[i] += 0.5 * p.m * (p.v[1])**2
-plt.plot(times,Kinetische_energiex)
-plt.plot(times,Kinetische_energiey)
+    KE_x[i]=Kin_energyx(particles) #i-de element in array vastleggen voor i-de tijdstap 
+    
+    KE_y[i]=Kin_energyy(particles)
+   
+#plotten 
+
+plt.plot(times,KE_x)
+plt.xlabel('tijd (s)')
+plt.ylabel('$E_{kin,x}$')
+
+def calculate_num_steps(l,v,dt):
+    return 2*l/v/dt
+n= calculate_num_steps(BOX_SIZE_0,V_0,DT)
+num_steps=int(np.round(n+0.5))
+
+
+particles = []
+Kinetische_energiex = np.zeros(num_steps, dtype=float)
+Kinetische_energiey = np.zeros(num_steps, dtype=float)
+times = np.linspace(1, num_steps, num_steps)
+
+
+
+create_particles(particles)
+for i in range(num_steps):
+    take_time_step(particles)
+    #Kinetische Energie per tijdstap
+    for pippy in particles:
+        Kinetische_energiex[i] += 1/2 * pippy.m * (pippy.v[0])**2
+        Kinetische_energiey[i] += 1/2 * pippy.m * (pippy.v[1])**2
+plt.figure()
+plt.xlabel('Tijd (nanoseconde)')
+plt.ylabel('Kinetische Energie (Joule)')
+# plotten van tijd tegen temperatuur
+plt.plot(times,Kinetische_energiex, label = 'Kinetische energie in x per tijd(ns)')
+plt.plot(times,Kinetische_energiey, label = 'Kinetische energie in y per tijd(ns)')
+plt.legend()
+plt.show()
 ```
 
 <!-- #region tags=[] -->
 Aan het resultaat van je simulatie kan je zien dat de deeltjes zich inderdaad gedragen volgens equipartitiebeginsel. Afwijkingen van het gemiddelde zijn het gevolg van de statistiek en worden voor grotere aantallen deeltjes relatief kleiner. 
 <!-- #endregion -->
+
+```python
+
+```
 
 <!-- #region tags=[] -->
 ## De snelheidsverdeling
@@ -251,12 +301,13 @@ plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
-for i in range(5000):
+for i in range(7000): 
     take_time_step(particles)
-    if i % 250 == 0:
-        speeds = [np.linalg.norm(p.v) for p in particles]
-        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
-        tot_counts += partial_counts
+    if i >=2000: #Begint tellen bij i=2000 om de effecten van de startcondities (v = 0.1) te verminderen
+        if i % 250 == 0:
+            speeds = [np.linalg.norm(p.v) for p in particles]
+            partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+            tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
 plt.stairs(norm_counts, bins, fill='True')
@@ -365,10 +416,10 @@ $$
 :label: ex-boltzmann-3
 Maak een fit van het histogram dat je hierboven hebt gemaakt en haal hieruit de temperatuur. LET OP: De variabele `bins` die hierboven is gebruikt, geeft de grenzen weer van de bins. Het aantal elementen in de array `norm_counts` bevat dus een element minder dan het array `bins`. Voor het fitten moet je gebruik maken van de centrale snelheidswaardes van de bins.  
 ```
+Er geldt: $T = \frac{m}{2k\alpha}$
+
 
 ```python tags=["NB4_maxwell2d"]
-# Jouw antwoord
-
 particles = []
 num_bins = 20
 tot_counts = np.zeros(num_bins, dtype=float)
@@ -379,16 +430,34 @@ plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
-for i in range(5000):
+for i in range(7000):
     take_time_step(particles)
-    if i % 250 == 0:
+    if i % 250 == 0 and i>=2000:
         speeds = [np.linalg.norm(p.v) for p in particles]
         partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
-
+plt.stairs(norm_counts, bins, fill='True')
+#bins 2 aanmaken, met centrale snelheidswaardes van de bins
+bins2=np.zeros(len(bins)-1,dtype=float)
+for i in range(len(bins)-1):
+    bins2[i]= (bins[i]+bins[i+1])/2
+#fitfunctie defineren en curve fitten
 def maxwell2d(v,a):
+    return 2*a *v*np.exp(-a*v**2)
+val,cov = curve_fit(maxwell2d,bins2,norm_counts)
+#testarray
+bins_test = np.linspace(np.min(bins),np.max(bins),601)
+bins_test2 = np.linspace(np.min(bins2),np.max(bins2),600)
+norm_test = maxwell2d(bins_test2,val)
+plt.stairs(norm_test, bins_test,)
+
+#Temperatuur bepalen
+def Temp(a,m,k):
+    return m/(2*k*a)
+mass_kg = particles[0].m*1.66e-27 #massa van u naar kg
+print('De temperatuur is', Temp(val,mass_kg,Boltzmann))
 ### YOUR CODE HERE ###
 
 
@@ -400,7 +469,7 @@ plt.show()
 :label: ex-boltzmann-4
 Controleer of de temperatuur van de verdeling klopt met je verwachting en overeenkomt met de constanten die je bovenaan hebt gekozen. Daarna kun je de opdracht pushen naar GitHub en een merge doen. Ga je voor excellent? Doe dan eerst onderstaande opdracht.
 ```
-
+Deze waarde van de temperatuur van de verdeling komt best overeen met wat gevonden is in Notebook 3 met opdracht 2. Dit betekent dat het dus ook met de verwachting klopt
 
 ```{exercise} 🌶 Uitbreiding
 :label: ex-boltzmann-5
@@ -413,5 +482,80 @@ We kunnen deze opdracht makkelijk uitbreiden door de deeltjes van verschillende 
 ```
 
 ```python tags=["NB4_excellent"]
+#nieuwe functies zonder clear
+particles.clear()
+def create_particles2(particles):
+    for i in range(int(N/2)):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+def create_particles3(particles):
+    for i in range(int(N/2)):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=4.0, v=[vx, vy], r=pos, R=RADIUS))
+#deeltjes aanmaken
+particles = []
+create_particles2(particles)
+particles2 = []     
+create_particles3(particles2)
 
+```
+
+```python
+#snelheidhistogram plotten:
+
+plt.figure()
+plt.xlabel('Speed')
+plt.ylabel('Count')
+tot_counts2 = 0
+
+for i in range(7000):
+    take_time_step(particles+particles2)
+    if i % 250 == 0 and i >=2000:
+        speeds = [np.linalg.norm(p.v) for p in particles]
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+        tot_counts += partial_counts
+
+for i in range(7000):
+    take_time_step(particles+particles2)
+    if i >=2000:
+        if i % 250 == 0:
+            speeds = [np.linalg.norm(p.v) for p in particles2]
+            partial_counts2, bins2 = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+            tot_counts2 += partial_counts2
+
+norm_counts = tot_counts / 40 #met delen door 20 zijn de counts 2x zo groot als counts2, dus deze moet de twee worden gedeeld
+norm_counts2 = tot_counts2 / 20
+plt.stairs(norm_counts, bins,)20
+plt.stairs(norm_counts2, bins2,)
+plt.show()
+```
+
+Om de twee histogrammen over elkaar te laten vallen, moet norm_counts 2 met 40 worden gedeeld ipv               
+
+```python
+#samen temperatuur bepalen
+#fitfunctie defineren en curve fitten
+bins3=np.zeros(len(bins)-1,dtype=float)
+for i in range(len(bins)-1):
+    bins3[i]= (bins[i]+bins[i+1])/2
+
+bins4=np.zeros(len(bins2)-1,dtype=float)
+for i in range(len(bins2)-1):
+    bins4[i]= (bins2[i]+bins2[i+1])/2
+def maxwell2d(v,a):
+    return 2*a *v*np.exp(-a*v**2)
+tot_bins = bins3+bins4
+tot_counts3 = norm_counts+norm_counts2
+val,cov = curve_fit(maxwell2d,tot_bins,tot_counts3)
+print(val)
+
+
+def Temp(a,m,k):
+    return m/(2*k*a)
+mass_kg2 = 1.66e-27*(particles[0].m+particles2[0].m)/2 
+print('De temperatuur is', Temp(val,mass_kg2,Boltzmann),'+/-',np.sqrt(cov[0]), 'K')
 ```

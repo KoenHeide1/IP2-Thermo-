@@ -49,7 +49,7 @@ Als model gaan we uit van een deel van het volume van een fietsband die onder ee
 ```
 
 ```{solution} ex-recap-1
-### YOUR CODE HERE ###
+We nemen aan dat het een ideaal gas is. $P\cdot V = n\cdot R\cdot T$. Omschrijven levert $V = \frac{nRT}{P}$. Hierbij is T 293.15 graden Kelvin. P is $10^{6}$ pascal. R is de gasconstante, wat gelijk is aan $8.31446261815324 \; \mathrm{J/K/mol}$.Hierdoor krijg je de totale volume. Dit moet gedeeld worden door de constante van Avogadro voor de volume per molecuul. De ribbe is gelijk aan de derdemachtswortel van het volume. Het resultaat is $1.5933703218\cdot10^{-9}$. Dit komt dus inderdaad overeen met de ribben van een kubus met $1.6\; \mathrm{nm}$.
 ```
 
 De simulatie die we gaan maken bevat maar twee dimensies. We kunnen het oppervlak per deeltje in deze simulatie daarom kiezen als het zojuist berekende $V_\text{molecuul}^{2/3}$.
@@ -69,22 +69,7 @@ Ook deze heb je hierna nodig.
 ```
 
 ```{solution} ex-recap-2
-Formule omschrijven geeft:
-$$
-    v = \sqrt{\frac{fk_BT}{m}}
-$$
-
-Invullen
-
-$$
-m = 4.81\cdot10^{-26}kg , T = 273.15+20 = 293.15K, f=2, k_B = 1.38\cdot10^{-23} J T^{-1}
-$$
-
-Geeft:
-
-$$
-    v = \sqrt{\frac{2\cdot 1.38 \cdot10^{-23} \cdot 293.15 }{4.81\cdot10^{-26}}} \approx 410.14 ms^{-1}
-$$
+Kamertemperatuur is rond de 20 graden. Dit is $293.15$ graden kelvin. De constante van Boltzmann is $1.380649\cdot10^{-23}$.Er zijn 2 dimensies: f is dus 2. Als de formule wordt ingevuld, resulteert: $$\frac{m\cdot v^{2}}{2}=\frac{2}{2}\cdot1.380649\cdot10^{-23}\cdot293.15 = 4.047372544\cdot10^{-21}$$. Een luchtmolecuul heeft een massa van $28.97$ unit, wat omgezet kan worden tot $4.81058\cdot10^{-26}$ kilogram. De snelheid is dan $$\sqrt{\frac{4.047372544}{0.5\cdot4.81058\cdot10^{-26}}}$$. Dit komt uit op $410.2068117\mathrm{m/s}$, wat afgerond $4\cdot10^{2} \mathrm{m/s}$ is. 
 ```
 
 ```{exercise} Radius
@@ -93,22 +78,36 @@ In de python cell hieronder staan enkele waarden gegeven. Het aantal deeltjes $N
 ```
 
 ```{solution} ex-recap-3
-### YOUR CODE HERE ###
-```
+Het is gedaan en over nagedacht.
 
 ```{exercise} DT
 :label: ex-recap-4
-Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlijk is dat een botsing gemist wordt? Zet in het groene commentaar bij elke constante in welk eenheid deze wordt weergegeven.
+Bekijk de waarde van `DT`. Hoe zorgt deze waarde ervoor dat het onwaarschijnlijk is dat een botsing gemist wordt? Zet in het groene commentaar bij elke constante in welk eenheid deze wordt weergegeven.
 ```
 
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
 
+```python
+#Exercise 1 in code
+P = 10*10**5 #10 bar  
+R=8.31446261815324   #gasconstante
+T = 273.15 + 20 #20 graden celsius
+vgedeeldn = T*R/P      #De volume per mol
+N_A=6.022*10**23 #Getal van avogadro
+Vtot= vgedeeldn/N_A       #Volume per molecuul
+ribbe = Vtot**(1/3)
+print(ribbe)
+print('Dit lijkt op 1.6 nanometer')
+```
+
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
-BOX_SIZE_0 = 10                # Hoogte en lengte startvolume (meter)
-N = 40                         # Aantal deeltjes 
-V_0 = 1                        # Startsnelheid van deeltjes (meter per seconde)
-RADIUS = 0.3                   # Straal van moleculen (nanometer)
-DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen (10 nanoseconden)
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume in nanometer
+N = 40                         # Aantal deeltjes in geen eenheid
+V_0 = 1                        # Startsnelheid van deeltjes in meter per seconde
+RADIUS = 0.3                   # Straal van moleculen in nanometer
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen in nanoseconde
+    # Opdracht 4 Het is vrij onwaarschijnlijk dat er een botsing gemist wordt, omdat de DT afhankelijk is van de radius van het deeltje.
+                               # Omdat er 2 deeltjes botsen(of een deeltje en een muur), is de afstand tussen de deeltjes maximaal 2*radius. 0.1 is veel kleiner dan dat en dus is het vrij moeilijk een botsing niet te zien. 
 ```
 
 ### Particle class
@@ -199,24 +198,7 @@ Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebb
 ```
 
 ```{solution} ex-recap-5
-Jouw antwoord hier...
-Er geldt  voor v_tot^2 = vx^2+vy^2
-vx kan ook worden bepaald als np.random.uniform(-1,1)* V_0
-$$
-    vx = c*V_0,  en -1 \leq c \leq 1
-$$
-dan geldt met d tussen -1 of 1
-
-vy =  v_0 * d * sqrt(1-c^2)
-
-
-dus v_tot^2 = v_0^2 *c^2 + d^2(1-c^2) *v_0^2
-
-= v_0^2
-
-dus de snelheid is voor alle deeltjes hetzelfde
-
-Voor de positie wordt met een uniforme distrobutie een positie in de doos gepakt met de np.random.uniform functie
+Alle deeltjes hebben een andere vx, maar de vy van de deeltjes zijn afhankelijk gemaakt van de vx. Deze is ook zo gemaakt dat er volgens Pythagoras eenzelfde snelheid ontstaat, maar met andere snelheden in de waarden. Vervolgens wordt er via de positielijn door een uniforme verdeling bepaald in de doos.
 ```
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
@@ -241,8 +223,7 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 ```
 
 ```{solution} ex-recap-6
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+De tweede loop start bij 1, zodat er per paren wordt gekeken of er een botsing wordt uitgevoerd. Daarbij worden dubbele deeltjes ook niet dubbel uitgevoerd,omdat er per paren worden naar de botsing_detection wordt bekeken.
 ```
 
 ```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
@@ -345,17 +326,25 @@ Voeg aan de simulatie een regel toe die voor elke tijdstap bepaalt wat de totale
 ```python tags=["NB2_ex7"]
 # plotten van kinetische energie als functie van tijd
 
+
 particles = []
 energy_tot = []
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
-    energy_tot[i] = kin_energy(self.v)
-    # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
-    ### YOUR CODE HERE ###
-
+    # voeg de som van de kinetische energie in deze stap toe aan energy_tot
+    Ek = 0
+    for p in particles:
+        Ek = Ek+ p.kin_energy
+    energy_tot= np.append(energy_tot,Ek)
 # plot de figuur van de kinetische energie als functie van de tijd. 
-### YOUR CODE HERE ###
+gokje = 1e-13
+plt.xlim(0,99)
+plt.ylim(20-gokje,20+gokje)
+plt.xlabel('Tijdstappen in Seconden')
+plt.ylabel('Kinetische energie in Joule')
+plt.plot(energy_tot,label = 'Kinetische energie in 100 tijdstappen')
+plt.legend()
 ```
 
 ```{exercise} 
@@ -364,8 +353,7 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 ```
 
 ```{solution} ex-recap-8
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+Als er heel erg wordt ingezoomd, dan valt op dat de kinetische energie niet gelijk is aan 20. Op een energieschaal van $10^{-14}$ is er een verschil te zien. Dit komt doordat python niet precies de kinetische energie kan berekenen.
 ```
 
 
@@ -397,6 +385,46 @@ Maak een script waarbij twee deeltjes met dezelfde (absolute) snelheid op een de
 - Voor wie een uitdaging wil: maak een grafiek met het aantal botsingen per tijdseenheid. Dit om bovenstaande benadering verder te verantwoorden.
 ```
 
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from IPython.display import HTML
+
+particle_array = []
+N=3
+for i in range(N):
+    vx=-1*(i-1)
+    rx = i-1
+    particle_array.append(ParticleClass(m=1.0, v=[vx, 0], r=[rx, 0.0],R=1.0))
+    
+plt.figure()
+for particle in particle_array:
+    plt.plot(particle.r[0],particle.r[1],'k.')
+plt.show()
+
+
+
+fig, ax = plt.subplots()
+ax.set_xlabel('x')
+ax.set_ylabel('y')
+ax.set_xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+ax.set_ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+ax.set_aspect('equal')
+dot, = ax.plot([], [], 'ro', ms=13);
+
+def init():
+    dot.set_data([], [])
+    return dot,
+
+def update(frame):
+    take_time_step(particle)
+    dot.set_data([p.r[0] for p in particles], [p.r[1] for p in particles])
+    return dot,
+
+ani = FuncAnimation(fig, update, frames=100, init_func=init, blit=True, interval=50)
+HTML(ani.to_jshtml())
+```
 
 ````{tip} Nog sneller
 Er is een manier om je script nog sneller te maken. 
@@ -541,7 +569,11 @@ for i in range(N-1):
     pos = Box_length_0*np.random.uniform(-1,1,2)
     particles.append(ParticleClass(m=1.0, v=[vx, vy], r = pos, R=.5,c='blue')) 
 
-particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) 
+particles.append(ParticleClass(m=20.0,                 #De massa van het deeltje is 20.0. Dit fungeert als een zwaarder deeltje(vergeleken met het blauwe deeltje met massa 1.0)
+                               v=[0, 0],               #Het deeltje heeft geen initiele snelheid. Vx=0 en Vy = 0
+                               r = [0, 0],             #Het deeltje staat in de oorsprong. X =0 en Y = 0
+                               R=.5,                   #De radius van het deeltje is 0.5. Dit is even groot als de andere (lichtere) deeltjes.
+                               c='red'))               #Het deeltje is rood gemaakt, zodat deze mooi opvalt.
 
 ```
 
@@ -553,7 +585,8 @@ Voeg voor deze regel goede metadata toe.
 ```
 
 ```{solution} ex-brownian-1
-### YOUR CODE HERE ###
+Er wordt 1 rode particle toegevoegd, die niet beweegt en veel zwaarder is dan de blauwe balletjes.
+
 ```
 
 
@@ -576,9 +609,7 @@ plt.ylim(-Box_length_0,Box_length_0)
 
 for particle, particle_object in enumerate(particles):
     plt.plot(particle_object.r[0],particle_object.r[1],color=particle_object.c,marker='.')
-    # plt.arrow(particle_object.r[0],particle_object.r[1], 
-    #           particle_object.v[0],particle_object.v[1], 
-    #           head_width=0.05, head_length=0.1, color='red')
+    plt.arrow(particle_object.r[0],particle_object.r[1], particle_object.v[0],particle_object.v[1], head_width=0.05, head_length=0.1, color='red')
 plt.show()
 
 ```
@@ -592,13 +623,14 @@ Hoe wordt er voor gezorgd dat de snelheid van elk deeltje gelijk is?
 ```
 
 ```{solution} ex-brownian-2
-### YOUR CODE HERE ###
+De comments zorgen ervoor dat er géén pijlen worden toegevoegd. Deze pijlen wijzen per deeltje van de startlocatie naar de eindlocatie. Daarbij zijn de snelheden per deeltje gelijk, omdat de grootte van de pijlen (head length), voor ieder deeltje gelijk is. Deze grootte wordt namelijk over ieder pijltje verdeeld.
 ```
 
 We gaan nu de functies van de simulatie weer aanroepen:
 
 ```python
 # Het bepalen of er een botsing plaats vindt
+counter = 0
 def collide_detection(self, other):
     dx = self.r[0] - other.r[0]
     dy = self.r[1] - other.r[1]
@@ -622,15 +654,15 @@ def particle_collision(p1: ParticleClass, p2: ParticleClass):
     p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
 
 def handle_collisions(particles):
-    ### YOUR CODE HERE ###
+    counter = 0
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
     num_particles = len(particles)
     for i in range(num_particles):
         for j in range(i+1, num_particles):
             if collide_detection(particles[i], particles[j]):
                 particle_collision(particles[i], particles[j])
-                ### YOUR CODE HERE ###
-
+                counter += 1                                            #de counter was geen array, want ik definieerde 
+    return counter
 ```
 
 In onderstaande code geven we de code voor de simulatie en volgen we de positie van het zware deeltje. 
@@ -712,8 +744,7 @@ def update(frame):
         p.update_position()
         p.boxcollision()
 
-    handle_collisions(particles)
-
+    counter = handle_collisions(particles)  
     botsingen.append(counter)
 
     # ---- track punten ----
@@ -748,8 +779,9 @@ HTML(ani.to_jshtml())
 #     bitrate=5000
 # )
 
-# ani.save("deeltjes_hd.mp4", writer=writer, dpi=200)
+#ani.save("deeltjes_hd.mp4", writer=writer, dpi=200)
 ani.save("deeltjes.gif", writer="pillow", fps=20)
+
 ```
 
 ```{exercise} Brownian motion in beeld
@@ -761,7 +793,11 @@ ani.save("deeltjes.gif", writer="pillow", fps=20)
 ```
 
 ```{solution} ex-brownian-3
-### YOUR CODE HERE ###
+- De output van de simulatie is logisch. Er wordt een afbeelding gemaakt van de posities van de particles, met daarbij een zwaar en een lichter deeltje. Beide bewegen, maar omdat de zwarte particle zwaarder is, legt het een minder grote afstand af dan de lichtere blauwe particle.
+- De overeenkomsten zijn dat de twee lichte deeltjes afgelegde afstand hebben, maar een verschil is dat deze andere paden volgen. Ze lijken wel bij hetzelfde eindpunt uit te komen. 
+- Als de simulatie een aantal keer gerund wordt, veranderen steeds de startposities en de paden die beide particles nemen. De afstand blijft wel altijd hetzelfde. Ook botsen de deeltjes niet direct. Er lijkt in het programma's aanwezig te zijn dat er een extra grote radius te zijn. Met deeltjes in de natuurkunde is het ook wel dat er andere factoren aanwezig zijn. Daarom zijn deze hier niet aangepast.
+-Wat opvalt, is dat beide particles al met een beginnende afgelegde weg starten.
+
 ```
 
 
@@ -775,7 +811,14 @@ Plot hieronder het aantal botsingen als functie van de tijd.
 ```
 
 ```python
-### YOUR CODE HERE ###
+
+echte_botsingen= np.cumsum(botsingen)
+frames = np.arange(len(botsingen))
+plt.plot(frames,echte_botsingen)
+plt.xlabel('Tijdstappen')
+plt.ylabel('Botsingen')
+
+
 ```
 
 ```{warning} 🌶 Let op!
@@ -802,6 +845,95 @@ Maar voor een histogram hebben we veel deeltjes nodig.
 
 ```python tags=["NB2_brownian_distance_histogram"] editable=true slideshow={"slide_type": ""}
 ### YOUR CODE HERE ###
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from IPython.display import HTML
+from matplotlib.animation import FFMpegWriter
+BOX_SIZE_0 = 1000                # Hoogte en lengte startvolume in nanometer
+N = 361                         # Aantal deeltjes in geen eenheid
+V_0 = 1                        # Startsnelheid van deeltjes in meter per seconde
+RADIUS = 0.3                   # Straal van moleculen in nanometer
+DT = 0.1 * RADIUS / V_0 
+
+
+
+# ---- tracking arrays ----
+track_x, track_y = [], []          # zwaar deeltje (bijv. particles[N-1])
+#for i in range(N):
+track_x2, track_y2 = [], []        # tweede deeltje (bijv. particles[0])
+botsingen = []
+
+# ---- figure setup ----
+fig, ax = plt.subplots()
+ax.set_xlabel('x')
+ax.set_ylabel('y')
+ax.set_xlim(-Box_size_0/2, Box_size_0/2)
+ax.set_ylim(-Box_size_0/2, Box_size_0/2)
+ax.set_aspect('equal')
+
+# alle deeltjes als rode punten
+dots, = ax.plot([], [], 'ro', ms=18)
+
+# de twee deeltjes extra benadrukken
+heavy_dot, = ax.plot([], [], 'ko', ms=20)   # zwaar
+light_dot, = ax.plot([], [], 'bo', ms=18)   # tweede (blauw)
+
+# ---- NIEUW: lijnen voor de paden ----
+heavy_path, = ax.plot([], [], 'k-', lw=1, alpha=0.8)
+light_path, = ax.plot([], [], 'b-', lw=1, alpha=0.8)
+
+def init():
+    dots.set_data([], [])
+    heavy_dot.set_data([], [])
+    light_dot.set_data([], [])
+    heavy_path.set_data([], [])
+    light_path.set_data([], [])
+    return dots, heavy_dot, light_dot, heavy_path, light_path
+
+def update(frame):
+    counter = 0
+
+    for p in particles:
+        p.update_position()
+        p.boxcollision()
+
+    counter = handle_collisions(particles)  
+    botsingen.append(counter)
+
+    # ---- track punten ----
+    track_x.append(particles[N-1].r[0])
+    track_y.append(particles[N-1].r[1])
+
+    track_x2.append(particles[0].r[0])
+    track_y2.append(particles[0].r[1])
+
+    # ---- update alle deeltjes ----
+    xs = [p.r[0] for p in particles]
+    ys = [p.r[1] for p in particles]
+    dots.set_data(xs, ys)
+
+    # ---- update de 2 highlights ----
+    heavy_dot.set_data([track_x[-1]], [track_y[-1]])
+    light_dot.set_data([track_x2[-1]], [track_y2[-1]])
+
+    # ---- NIEUW: update de paden ----
+    heavy_path.set_data(track_x, track_y)
+    light_path.set_data(track_x2, track_y2)
+
+    return dots, heavy_dot, light_dot, heavy_path, light_path
+
+ani = FuncAnimation(fig, update, frames=400, init_func=init, blit=True, interval=50)
+HTML(ani.to_jshtml())
+
+
+# writer = FFMpegWriter(
+#     fps=30,
+#     metadata=dict(artist='Jij'),
+#     bitrate=5000
+# )
+
+#ani.save("deeltjes_hd.mp4", writer=writer, dpi=200)
+ani.save("deeltjes.gif", writer="pillow", fps=20)
 
 ```
 
