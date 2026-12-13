@@ -59,6 +59,11 @@ V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger
 Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
 
 ```python
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from scipy.optimize import curve_fit
+
 BOX_SIZE_0 = 10              # Hoogte en lengte startvolume in nm
 N = 40                       # Aantal deeltjes
 V_0 = 0.4                    # Startsnelheid van deeltjes in nm per ps
@@ -325,16 +330,17 @@ def left_right_collision(particle: ParticleClass):
     global box_length, v_piston, impulse_outward
     if particle.r[0] > box_length/2 - particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
-        particle.v[0] *= -1
-        particle.r[0] = particle.r[0] *(box_length/2 - particle.R)
-        impulse_outward +=particle.momentum[0] * 2
-        #Ik moet nog iets doen met v_piston
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] = v_piston - 1*(particle.v[0]-v_piston)
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
-        particle.v[0] *= -1
-        particle.r[0] = particle.r[0] *(-box_length/2 + particle.R)
-        impulse_outward +=particle.momentum[0] * 2 
-        #Ik moet nog iets doen met v_piston
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] = v_piston - 1*(particle.v[0]-v_piston)
+#v moet steeds meer toenemen
+#momentum niet per se 
+
 
 # Deel van de animated simulatie
 from matplotlib.animation import FuncAnimation
@@ -388,6 +394,8 @@ Als de grafiek voor de temperatuur niet aan je verwachting voldoet, controleer d
 ```
 
 ```python
+#De deeltjes lijken me te kloppen, maar ik weet niet of de temperatuur het doet.
+
 num_steps = round(1/2 * BOX_SIZE_0 / (2 * -V_PISTON_0 * DT))
 
 particles = []
@@ -403,16 +411,19 @@ for i in range(num_steps):
     temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Volume')
-plt.ylabel('Temperature')
+plt.xlabel('Volume $(nm^{3})$')
+plt.ylabel('Temperature $(K)$')
 
 temperatures = np.asarray(temperatures)
 
 ### YOUR CODE HERE ###
-
+volumes = np.asarray(volumes)
 plt.plot(volumes, temperatures, '-r')
 
 plt.show()
+
+
+#afbeelding klopt niet(het zou steeds meer omhoog moeten gaan, verband ietje van wortel volume = temperatuur), Daarbij moet de snelheid van de deeltjes steeds toenmoeten nemen
 ```
 
 We zien nu een heel duidelijke afhankelijkheid van de temperatuur op het volume, zoals we ook verwachten vanwege de wet van behoud van energie. Een volgende logische stap is of deze grafiek ook daadwerkelijk overeenkomt met onze verwachting, maar daarvoor is het waardevol om ook informatie te halen uit de andere grootheden. 
@@ -458,7 +469,7 @@ _hint: dit is een experiment waarbij de wanden bewegen en de arbeid dus verander
 ```
 
 ```{solution} ex-arbeid-05
-We verwachten hier een factor $-2$. De formule voor de druk en het volume is: $$P\cdot V^{2} = C$$ Dit kan worden omgeschreven tot $$P=\frac{C}{V^{2}}$$ Dit is gelijk aan: $$P = C\cdot V^{-2}$$
+We verwachten hier een factor $1.5$. De formule voor de druk en het volume is: $$P\cdot V^{1.5} = C$$ Dit kan worden omgeschreven tot $$P=\frac{C}{V^{1.5}}$$ Dit is gelijk aan: $$P = C\cdot V^{-1.5}$$
 
 
 
@@ -479,39 +490,6 @@ Het makkelijkste zou zijn de radius van de deeltjes naar 0 te zetten. Zo is er g
 
 ```
 
-```python
-# Ruimte voorverificatie als je dat wilt
-BOX_SIZE_0 = 10              # Hoogte en lengte startvolume in nm
-N = 40                       # Aantal deeltjes
-V_0 = 0.4                    # Startsnelheid van deeltjes in nm per ps
-RADIUS = 0.0000001                # Straal van moleculen in nm
-DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
-V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
-# (negatief betekent zowel links als rechts naar binnen gericht)
-### YOUR CODE HERE ###
-
-# breid deze code uit met jouw antwoord
-
-num_steps = round(1/2 * BOX_SIZE_0 / (2 * -V_PISTON_0 * DT))
-particles = []
-volumes = np.zeros(num_steps, dtype=float)
-pressures = np.zeros(num_steps, dtype=float)
-
-pressure = 0.0
-box_length = BOX_SIZE_0         # zetten zuiger terug
-v_piston = V_PISTON_0
-create_particles(particles)     # resetten deeltjes 
-
-for i in range(num_steps):
-    take_time_step(particles)
-    volumes[i] = box_length * box_height
-    pressures[i] = pressure
-
-plt.plot(volumes,pressures,'r.')
-plt.xlabel('Volume')
-plt.ylabel('Druk')
-# PLOT GRAFIEK
-```
 
 ## Eerste hoofdwet
 Een goede controle voor de validiteit van onze simulatie is te onderzoeken of deze voldoet aan de eerste hoofdwet van de thermodynamica. 
@@ -549,11 +527,17 @@ def left_right_collision(particle: ParticleClass):
     global box_length, v_piston, impulse_outward, work
     if particle.r[0] > box_length/2 - particle.R:
         # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de rechter wand uit opgave 'wandbotsing'
-        # voeg nu ook de arbeid toe
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] = v_piston - 1*(particle.v[0]-v_piston)
+        work +=v_piston*pressure
         ### YOUR CODE HERE ###
     elif particle.r[0] - particle.R < -box_length / 2:
         # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de linker wand uit opgave 'wandbotsing'
-        # voeg nu ook de arbeid toe
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] = v_piston - 1*(particle.v[0]-v_piston)
+        work +=v_piston*pressure
         ### YOUR CODE HERE ###
 
 ```
@@ -576,13 +560,47 @@ work = 0.0
 box_length = BOX_SIZE_0         # zetten zuiger terug
 v_piston = V_PISTON_0
 create_particles(particles)     # resetten deeltjes 
+num_steps = 1000
+volumes = np.zeros(num_steps, dtype=float)
+temperatures = np.zeros(num_steps, dtype=float)
 
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt verkleind.
+for i in range(num_steps):
+    take_time_step(particles)
+    volumes[i] = box_length * box_height
+    temperatures[i] = temperature(particles)
+
+plt.figure()
+plt.xlabel('Volume $(nm^{3})$')
+plt.ylabel('Temperature $(K)$')
+
+temperatures = np.asarray(temperatures)
+
 ### YOUR CODE HERE ###
+volumes = np.asarray(volumes)
+plt.plot(volumes, temperatures, '-r')
+
 v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt vergroot tot de beginpositie.
 # Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
-### YOUR CODE HERE ###
+for i in range(num_steps):
+    take_time_step(particles)
+    volumes[i] = box_length * box_height
+    temperatures[i] = temperature(particles)
+
+plt.figure()
+plt.xlabel('Volume $(nm^{3})$')
+plt.ylabel('Temperature $(K)$')
+
+temperatures = np.asarray(temperatures)
+
+volumes = np.asarray(volumes)
+plt.plot(volumes, temperatures, '-b')
+plt.show
+
+
+
+#foutje in code
 ```
 
 ```{exercise} Afhankelijk van snelheid
@@ -599,8 +617,55 @@ work = 0.0
 box_length = BOX_SIZE_0         # zetten zuiger terug
 v_piston = 5 * V_PISTON_0
 create_particles(particles)     # resetten deeltjes
+num_steps = 200
 
-### YOUR CODE HERE ###
+
+volumes = np.zeros(num_steps, dtype=float)
+volumes2 = np.zeros(num_steps, dtype=float)
+temperatures = np.zeros(num_steps, dtype=float)
+temperatures2 = np.zeros(num_steps, dtype=float)
+
+# geef hier de code voor de grafiek tijdens de 200 tijdsstapjes waarin het volume wordt verkleind.
+for i in range(num_steps):
+    volumes[i] = box_length * box_height                 #omgedraaid, want anders eindigt het hele zooitje hoger dan dat het begint.
+    temperatures[i] = temperature(particles)
+    take_time_step(particles)
+
+plt.figure()
+plt.xlabel('Volume $(nm^{3})$')
+plt.ylabel('Temperature $(K)$')
+
+temperatures = np.asarray(temperatures)
+volumes = np.asarray(volumes)
+
+
+v_piston = -5*V_PISTON_0 # zuiger richting wordt omgedraaid
+for i in range(num_steps):
+    volumes2[i] = box_length * box_height
+    temperatures2[i] = temperature(particles)
+    take_time_step(particles)
+
+temperatures = np.asarray(temperatures)
+volumes = np.asarray(volumes)
+plt.plot(volumes, temperatures, '-r',label = '5*snelheid')
+plt.plot(volumes2, temperatures2, '-b',label = '-5*snelheid')
+waarde = 1e-8
+plt.ylim(np.mean(temperatures)-waarde, np.mean(temperatures)+waarde)
+plt.legend()
+plt.show
+
+
+#Waar start het en waar eindigt het?
+print(volumes[0],volumes[199])
+print(volumes2[0],volumes2[199])
+print(box_length*box_height)
+
+
+
+
+
+
+#SI eenheden van maken
 ```
 
 In deze laatste simulatie zie je (bij een correcte code) dat nog altijd netjes wordt voldaan aan de eerste hoofdwet. Ondanks dat, zie je dat het systeem niet terugkeert naar de begintoestand. In het boek wordt dit omschreven in het deel over 'quasi-equilibrium': Processen moeten voldoende traag plaatsvinden zodat er zich een evenwicht kan vormen binnen het gas. Als processen te snel plaatsvinden is er geen sprake van equilibrium en kun je de macroscopische thermodynamische formules niet langer gebruiken. 
