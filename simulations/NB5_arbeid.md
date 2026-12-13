@@ -563,6 +563,8 @@ create_particles(particles)     # resetten deeltjes
 num_steps = 1000
 volumes = np.zeros(num_steps, dtype=float)
 temperatures = np.zeros(num_steps, dtype=float)
+volumes2 = np.zeros(num_steps, dtype=float)
+temperatures2 = np.zeros(num_steps, dtype=float)
 
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt verkleind.
 for i in range(num_steps):
@@ -585,8 +587,8 @@ v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
 # Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
 for i in range(num_steps):
     take_time_step(particles)
-    volumes[i] = box_length * box_height
-    temperatures[i] = temperature(particles)
+    volumes2[i] = box_length * box_height
+    temperatures2[i] = temperature(particles)
 
 plt.figure()
 plt.xlabel('Volume $(nm^{3})$')
