@@ -332,14 +332,16 @@ def left_right_collision(particle: ParticleClass):
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
         particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
         impulse_outward += abs(particle.momentum[0]) * 2
-        particle.v[0] = v_piston - 1*(particle.v[0]-v_piston)
+        vaccent = particle.v[0] +v_piston * sign(r)   #v' = v+vcm
+        particle.v[0] = vaccent -v_piston*sign(r)     #v' = v+vcm
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
         particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
         impulse_outward += abs(particle.momentum[0]) * 2
-        particle.v[0] = v_piston - 1*(particle.v[0]-v_piston)
+        vaccent = particle.v[0] +v_piston * sign(r)
+        particle.v[0] = vaccent -v_piston*sign(r)
 #v moet steeds meer toenemen
-#momentum niet per se 
+
 
 
 # Deel van de animated simulatie
