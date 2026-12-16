@@ -116,13 +116,37 @@ def left_right_collision(particle: ParticleClass):
     global box_length, v_piston, impulse_outward, work
     if particle.r[0] > box_length/2 - particle.R:
         # kopieer de correcte code van de functie zoals je die in het vorige werkblad hebt opgesteld
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        vaccent = particle.v[0] -v_piston
+        vaccent = -1*vaccent
+        particle.v[0] = vaccent + v_piston
+        work +=v_piston*pressure
     elif particle.r[0] < -box_length/2 + particle.R:
         # kopieer de correcte code van de functie zoals je die in het vorige werkblad hebt opgesteld
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        vaccent = particle.v[0] +v_piston 
+        vaccent = -1*vaccent
+        particle.v[0] = vaccent - v_piston
+        work +=v_piston*pressure
+#Er stond hier eerst return temp, maar dat wordt legit nergens genoemd
 
-    return temp
-        
+
+#Temperatuur toegevoegd
+def temperature(particles) -> float:
+    temp = 0.0 
+    gem_temp = 0.0
+    vrijheidsgraden = 2
+    k = 1.380649e-23
+    m = particles[0].m*1.66e-27
+    for p in particles:
+        v = p.v[0]**2+p.v[1]**2
+        temp = (m*v)/(k*vrijheidsgraden)
+        gem_temp =gem_temp + temp
+    return gem_temp
+    
+
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
     num_particles = len(particles)
@@ -148,7 +172,16 @@ def take_time_step(particles):
         p.update_position()
     handle_collisions(particles)
     handle_walls(particles)  
-
+def create_particles(particles):
+    """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
+    global box_length, box_height
+    particles.clear()
+    for _ in range(N):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        x = np.random.uniform(-box_length/2 + RADIUS, box_length/2 - RADIUS)
+        y = np.random.uniform(-box_height/2 + RADIUS, box_height/2 - RADIUS)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
 ```
 
 ## Test code
@@ -237,13 +270,28 @@ def top_down_collision(particle: ParticleClass) -> None:
         kin_voor = particle.kin_energy
         particle.r[1] = box_height/2 - particle.R
         particle.v[1] *= -1
-        ### YOUR CODE HERE ###
+        if set_temp >=0:
+            #aan
+            particle.v[1] = particle.v[1]*np.sqrt(T_wand/temperatures(particles)
+        if set_temp =<0:
+            particles.v[i] = -1*abs(particle.v[1])
+            #uit
+        impulse_outward += abs(particle.momentum[0]) * 2    
     elif particle.r[1] < -box_height/2 + particle.R:
         v_voor = particle.v
         kin_voor = particle.kin_energy
         particle.r[1] = -box_height/2 + particle.R
         particle.v[1] *= -1
-        ### YOUR CODE HERE ###
+        if set_temp >=0:
+            #aan
+            particle.v[1] = particle.v[1]*np.sqrt(T_wand/temperatures(particles)
+        if 0>=set_temp:
+            #uit
+            particles.v[i] = 1*abs(particle.v[1])
+        impulse_outward += abs(particle.momentum[0]) * 2
+
+
+#heat toevoegen
 ```
 
 Met deze nieuwe definitie van de functies, draaien we een simulatie waarin we zowel de temperatuur als de druk plotten als functie van het volume.
