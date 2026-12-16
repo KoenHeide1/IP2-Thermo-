@@ -332,15 +332,18 @@ def left_right_collision(particle: ParticleClass):
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
         particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
         impulse_outward += abs(particle.momentum[0]) * 2
-        vaccent = particle.v[0] +v_piston * sign(r)   #v' = v+vcm
-        particle.v[0] = vaccent -v_piston*sign(r)     #v' = v+vcm
+        vaccent = particle.v[0] -v_piston
+        vaccent = -1*vaccent
+        particle.v[0] = vaccent + v_piston
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
         particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
         impulse_outward += abs(particle.momentum[0]) * 2
-        vaccent = particle.v[0] +v_piston * sign(r)
-        particle.v[0] = vaccent -v_piston*sign(r)
-#v moet steeds meer toenemen
+        vaccent = particle.v[0] +v_piston 
+        vaccent = -1*vaccent
+        particle.v[0] = vaccent - v_piston
+#Wat er gebeurt: er wordt 1 snelheid genomen in het stelsel van de piston, die het deeltje met een V_accent ziet(vaccent), die het vervolgens omgekeerd terug ziet gaan.
+#Daarna kan het worden omgedraaid, dus weer in het stelsel van de deeltjes.
 
 
 
@@ -413,7 +416,7 @@ for i in range(num_steps):
     temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Volume $(nm^{3})$')
+plt.xlabel('Volume $(nm^{2})$')
 plt.ylabel('Temperature $(K)$')
 
 temperatures = np.asarray(temperatures)
@@ -424,8 +427,7 @@ plt.plot(volumes, temperatures, '-r')
 
 plt.show()
 
-
-#afbeelding klopt niet(het zou steeds meer omhoog moeten gaan, verband ietje van wortel volume = temperatuur), Daarbij moet de snelheid van de deeltjes steeds toenmoeten nemen
+#De code geeft een soort trappetje naar beneden.
 ```
 
 We zien nu een heel duidelijke afhankelijkheid van de temperatuur op het volume, zoals we ook verwachten vanwege de wet van behoud van energie. Een volgende logische stap is of deze grafiek ook daadwerkelijk overeenkomt met onze verwachting, maar daarvoor is het waardevol om ook informatie te halen uit de andere grootheden. 
@@ -531,14 +533,18 @@ def left_right_collision(particle: ParticleClass):
         # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de rechter wand uit opgave 'wandbotsing'
         particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
         impulse_outward += abs(particle.momentum[0]) * 2
-        particle.v[0] = v_piston - 1*(particle.v[0]-v_piston)
+        vaccent = particle.v[0] -v_piston
+        vaccent = -1*vaccent
+        particle.v[0] = vaccent + v_piston
         work +=v_piston*pressure
         ### YOUR CODE HERE ###
     elif particle.r[0] - particle.R < -box_length / 2:
         # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de linker wand uit opgave 'wandbotsing'
         particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
         impulse_outward += abs(particle.momentum[0]) * 2
-        particle.v[0] = v_piston - 1*(particle.v[0]-v_piston)
+        vaccent = particle.v[0] +v_piston 
+        vaccent = -1*vaccent
+        particle.v[0] = vaccent - v_piston
         work +=v_piston*pressure
         ### YOUR CODE HERE ###
 
@@ -574,15 +580,8 @@ for i in range(num_steps):
     volumes[i] = box_length * box_height
     temperatures[i] = temperature(particles)
 
-plt.figure()
-plt.xlabel('Volume $(nm^{3})$')
-plt.ylabel('Temperature $(K)$')
 
-temperatures = np.asarray(temperatures)
 
-### YOUR CODE HERE ###
-volumes = np.asarray(volumes)
-plt.plot(volumes, temperatures, '-r')
 
 v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt vergroot tot de beginpositie.
@@ -591,15 +590,18 @@ for i in range(num_steps):
     take_time_step(particles)
     volumes2[i] = box_length * box_height
     temperatures2[i] = temperature(particles)
-
 plt.figure()
-plt.xlabel('Volume $(nm^{3})$')
+plt.xlabel('Volume $(nm^{2})$')
 plt.ylabel('Temperature $(K)$')
+'''
+temperatures2 = np.asarray(temperatures2)
 
+volumes2 = np.asarray(volumes2)
 temperatures = np.asarray(temperatures)
-
 volumes = np.asarray(volumes)
-plt.plot(volumes, temperatures, '-b')
+'''
+plt.plot(volumes, temperatures, '-r')
+plt.plot(volumes2, temperatures2, '-b')
 plt.show
 
 
